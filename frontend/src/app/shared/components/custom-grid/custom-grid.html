@@ -1,0 +1,335 @@
+<mat-card>
+  <mat-card-content>
+    <div class="toolbar">
+      @if (searchable) {
+        <div class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="search()" />
+        </div>
+      }
+      @if (activeFilterCount > 0) {
+        <button type="button" class="clear-filters-button" (click)="clearAllFilters()">
+          Clear filters
+          <span class="filter-count">
+            {{ activeFilterCount }}
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (loading) {
+      <div class="loading">Loading...</div>
+    } @else {
+      <div class="grid-table-wrapper">
+        <table>
+          <thead [class.sticky]="stickyHeader">
+            <tr>
+              @if (selectable) {
+                <th class="selection-column"></th>
+              }
+
+              @for (column of columns; track column.field) {
+                @if (!column.hidden) {
+                  <th [style.width]="column.width">
+                    <div class="column-header">
+                      <span class="column-title">
+                        {{ column.header }}
+                      </span>
+
+                      <div class="column-actions">
+                        <!-- SORT -->
+                        @if (column.sortable) {
+                          <button
+                            type="button"
+                            class="column-action sort-button"
+                            [class.active]="sortField === column.field"
+                            [attr.aria-label]="'Sort by ' + column.header"
+                            (click)="sort(column)"
+                          >
+                            @if (sortField !== column.field) {
+                              <span class="sort-icon neutral">↕</span>
+                            } @else if (sortDirection === 'asc') {
+                              <span class="sort-icon">↑</span>
+                            } @else {
+                              <span class="sort-icon">↓</span>
+                            }
+                          </button>
+                        }
+
+                        <!-- FILTER -->
+                        @if (column.filterable) {
+                          <button
+                            type="button"
+                            class="column-action filter-button"
+                            [class.active]="hasFilter(column)"
+                            [attr.aria-label]="'Filter ' + column.header"
+                            (click)="$event.stopPropagation(); toggleFilter(column)"
+                          >
+                            <span class="filter-icon"> ☰ </span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                    <!-- FILTER POPUP -->
+                    @if (activeFilterColumn === column.field) {
+                      <div class="filter-panel" (click)="$event.stopPropagation()">
+                        <!-- TEXT -->
+                        @if (getFilterType(column) === 'text') {
+                          <div class="filter-field">
+                            <label> Contains </label>
+
+                            <input
+                              type="text"
+                              [value]="filterDraft[column.field] || ''"
+                              (input)="setTextFilter(column, $any($event.target).value)"
+                              placeholder="Search..."
+                              autofocus
+                            />
+                          </div>
+                        }
+
+                        <!-- SELECT -->
+                        @if (getFilterType(column) === 'select') {
+                          <div class="filter-field">
+                            <label> Select </label>
+
+                            <select
+                              [value]="filterDraft[column.field] || ''"
+                              (change)="setSelectFilter(column, $any($event.target).value)"
+                            >
+                              <option value="">All</option>
+
+                              @for (option of getFilterOptions(column); track option) {
+                                <option [value]="option">{{ option }}</option>
+                              }
+                            </select>
+                          </div>
+                        }
+
+                        <!-- MULTI SELECT -->
+                        @if (getFilterType(column) === 'multi-select') {
+                          <div class="filter-field">
+                            <label> Select </label>
+
+                            <div class="multi-select-options">
+                              @for (option of getFilterOptions(column); track option) {
+                                <label class="multi-select-option">
+                                  <input
+                                    type="checkbox"
+                                    [checked]="(filterDraft[column.field] || []).includes(option)"
+                                    (change)="toggleMultiSelectFilter(column, option)"
+                                  />
+
+                                  <span> {{ option }} </span>
+                                </label>
+                              }
+                            </div>
+                          </div>
+                        }
+
+                        <!-- NUMBER -->
+                        @if (getFilterType(column) === 'number') {
+                          <div class="filter-field">
+                            <label> Range </label>
+
+                            <div class="range-fields">
+                              <input
+                                type="number"
+                                placeholder="Min"
+                                [value]="filterDraft[column.field]?.min || ''"
+                                (input)="setNumberFilter(column, 'min', $any($event.target).value)"
+                              />
+
+                              <span>-</span>
+
+                              <input
+                                type="number"
+                                placeholder="Max"
+                                [value]="filterDraft[column.field]?.max || ''"
+                                (input)="setNumberFilter(column, 'max', $any($event.target).value)"
+                              />
+                            </div>
+                          </div>
+                        }
+
+                        <!-- DATE -->
+                        @if (getFilterType(column) === 'date') {
+                          <div class="filter-field">
+                            <label> Date range </label>
+
+                            <div class="date-fields">
+                              <input
+                                type="date"
+                                [value]="filterDraft[column.field]?.from || ''"
+                                (change)="setDateFilter(column, 'from', $any($event.target).value)"
+                              />
+
+                              <input
+                                type="date"
+                                [value]="filterDraft[column.field]?.to || ''"
+                                (change)="setDateFilter(column, 'to', $any($event.target).value)"
+                              />
+                            </div>
+                          </div>
+                        }
+
+                        <!-- ACTIONS -->
+                        <div class="filter-actions">
+                          <button
+                            type="button"
+                            class="filter-clear-button"
+                            (click)="clearFilter(column)"
+                          >
+                            Clear
+                          </button>
+
+                          <button
+                            type="button"
+                            class="filter-apply-button"
+                            (click)="applyFilter(column)"
+                          >
+                            Apply
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </th>
+                }
+              }
+              <!-- Actions -->
+              @if (actionsTemplate) {
+                <th class="actions-column">Actions</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (row of pagedRows; track $index) {
+              <tr (click)="rowClick.emit(row)" [class.selected]="isSelected(row)">
+                <!-- Selection -->
+                @if (selectable) {
+                  <td class="selection-column">
+                    <input
+                      type="checkbox"
+                      [checked]="isSelected(row)"
+                      (click)="$event.stopPropagation()"
+                      (change)="select(row)"
+                    />
+                  </td>
+                }
+
+                <!-- Data -->
+                @for (column of columns; track column.field) {
+                  @if (!column.hidden) {
+                    <td>
+                      @if (column.template) {
+                        <ng-container
+                          *ngTemplateOutlet="
+                            column.template;
+                            context: {
+                              $implicit: row,
+                            }
+                          "
+                        >
+                        </ng-container>
+                      } @else {
+                        {{ row[column.field] }}
+                      }
+                    </td>
+                  }
+                }
+
+                <!-- Actions -->
+                @if (actionsTemplate) {
+                  <td class="actions-column">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        actionsTemplate;
+                        context: {
+                          $implicit: row,
+                        }
+                      "
+                    >
+                    </ng-container>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EMPTY -->
+      @if (filteredRows.length === 0) {
+        <div class="empty">
+          <div class="empty-content">
+            <span class="empty-icon"> ⌕ </span>
+
+            <span> No Records Found </span>
+          </div>
+        </div>
+      }
+
+      <!-- PAGINATION -->
+      @if (pagination && filteredRows.length > 0) {
+        <div class="pager">
+          <!-- FIRST -->
+          <button
+            type="button"
+            class="page-button navigation-button"
+            (click)="firstPage()"
+            [disabled]="page === 1"
+            aria-label="First page"
+          >
+            &lt;&lt;
+          </button>
+
+          <!-- PREVIOUS -->
+          <button
+            type="button"
+            class="page-button navigation-button"
+            (click)="previousPage()"
+            [disabled]="page === 1"
+            aria-label="Previous page"
+          >
+            &lt;
+          </button>
+
+          <!-- NUMBERS -->
+          @for (pageNumber of pageNumbers; track pageNumber) {
+            <button
+              type="button"
+              class="page-button number-button"
+              [class.active]="pageNumber === page"
+              (click)="changePage(pageNumber)"
+            >
+              {{ pageNumber }}
+            </button>
+          }
+
+          <!-- NEXT -->
+          <button
+            type="button"
+            class="page-button navigation-button"
+            (click)="nextPage()"
+            [disabled]="page === totalPages"
+            aria-label="Next page"
+          >
+            &gt;
+          </button>
+
+          <!-- LAST -->
+          <button
+            type="button"
+            class="page-button navigation-button"
+            (click)="lastPage()"
+            [disabled]="page === totalPages"
+            aria-label="Last page"
+          >
+            &gt;&gt;
+          </button>
+        </div>
+      }
+    }
+  </mat-card-content>
+</mat-card>
