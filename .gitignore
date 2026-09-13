@@ -25,6 +25,8 @@ yarn-error.log*
 # React specific files
 /frontend/*.cache
 /frontend/*.eslintcache
+/frontend/.prettierrc
+/frontend/.editorconfig
 
 # Optional npm cache directories
 /frontend/.npm/
