@@ -1,18 +1,28 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocomplete } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCard, MatCardModule } from '@angular/material/card';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatExpansionPanel } from '@angular/material/expansion';
 import { MatError, MatFormField, MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { MatSlider } from '@angular/material/slider';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 export const SHARED_IMPORTS = [
   MatCard,
   MatCardModule,
+
   MatTab,
   MatTabGroup,
+  MatExpansionPanel,
+  MatSlideToggle,
+  MatSlider,
+
   MatError,
   MatFormField,
   MatFormFieldModule,
@@ -20,9 +30,14 @@ export const SHARED_IMPORTS = [
   MatSelect,
   MatDialogModule,
   MatAutocomplete,
+
+  MatButtonModule,
+  MatInputModule,
+
   RouterLinkActive,
   RouterLink,
   RouterOutlet,
+
   FormsModule,
   ReactiveFormsModule,
   CommonModule,
