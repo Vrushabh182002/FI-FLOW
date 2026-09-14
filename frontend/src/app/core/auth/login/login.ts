@@ -1,0 +1,119 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { SHARED_IMPORTS } from '../../../shared/constants/shared-imports';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AuthService } from '../auth-services';
+
+@Component({
+  standalone: true,
+  imports: [...SHARED_IMPORTS],
+  selector: 'app-login',
+  styleUrl: './login.css',
+  templateUrl: './login.html',
+})
+export class Login implements OnInit {
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+
+  loginForm!: FormGroup;
+
+  showPassword = false;
+  isCheckingUser = false;
+  isLoggingIn = false;
+
+  ngOnInit() {
+    this.initiateFormGroup();
+  }
+
+  initiateFormGroup(): void {
+    this.loginForm = this.fb.group({
+      username: ['', Validators.required],
+      password: ['', Validators.required],
+    });
+  }
+
+  onNext(): void {
+    const usernameControl = this.loginForm.get('username')?.value;
+
+    if (usernameControl == null || usernameControl.trim() === '' || usernameControl == undefined) {
+      this.loginForm.get('username')?.markAsTouched();
+      return;
+    }
+
+    const username = usernameControl?.value;
+
+    this.isCheckingUser = true;
+
+    this.showPassword = true;
+
+    // Prevent username from being changed
+    this.loginForm.get('username')?.disable();
+    // this.authService.checkUser(username).subscribe({
+    //   next: (response) => {
+    //     this.isCheckingUser = false;
+
+    //     if (response.exists) {
+    //       // Move to password step
+    //       // this.showPassword = true;
+    //       // // Prevent username from being changed
+    //       // this.loginForm.get('username')?.disable();
+    //       // Optional: focus password field
+    //     } else {
+    //       // User doesn't exist
+    //       console.log('User not found');
+
+    //       usernameControl?.setErrors({
+    //         userNotFound: true,
+    //       });
+    //     }
+    //   },
+
+    //   error: (error) => {
+    //     this.isCheckingUser = false;
+
+    //     console.error('Error checking user:', error);
+    //   },
+    // });
+  }
+
+  onBack(): void {
+    // Go back to username step
+    this.showPassword = false;
+    this.isCheckingUser = false;
+
+    // Enable username again
+    this.loginForm.get('username')?.enable();
+
+    // Clear password
+    this.loginForm.get('password')?.reset();
+
+    // Optional: clear username validation errors
+    this.loginForm.get('username')?.setErrors(null);
+  }
+
+  onSubmit(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    const { username, password } = this.loginForm.getRawValue();
+
+    this.isLoggingIn = true;
+
+    this.authService.login(username, password).subscribe({
+      next: (response) => {
+        this.isLoggingIn = false;
+
+        console.log('Login successful:', response);
+
+        // Navigate to dashboard etc.
+      },
+
+      error: (error) => {
+        this.isLoggingIn = false;
+
+        console.error('Login failed:', error);
+      },
+    });
+  }
+}

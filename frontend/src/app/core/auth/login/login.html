@@ -1,0 +1,108 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <!-- Header -->
+    <div class="login-header">
+      <h2>Welcome Back</h2>
+      <p>Sign in to continue to your account</p>
+    </div>
+
+    <form [formGroup]="loginForm">
+      <!-- Back Button -->
+      @if (showPassword) {
+        <button
+          mat-button
+          type="button"
+          class="back-button"
+          (click)="onBack()"
+          aria-label="Go back to username"
+        >
+          <span class="back-icon">←</span>
+        </button>
+      }
+
+      <!-- Username -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Username</mat-label>
+
+        <input
+          matInput
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Enter your username"
+          autocomplete="username"
+          (keyup.enter)="onNext()"
+        />
+
+        @if (
+          loginForm.get('username')?.hasError('required') || loginForm.get('username')?.touched
+        ) {
+          <mat-error> Username is required </mat-error>
+        }
+
+        @if (loginForm.get('username')?.hasError('userNotFound')) {
+          <mat-error> User not found </mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Password -->
+      @if (showPassword) {
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+
+          <input
+            matInput
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            (keyup.enter)="onSubmit()"
+          />
+
+          @if (
+            loginForm.get('password')?.hasError('required') || loginForm.get('password')?.touched
+          ) {
+            <mat-error> Password is required </mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <!-- Next Button -->
+      @if (!showPassword) {
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          class="action-button"
+          (click)="onNext()"
+          [disabled]="isCheckingUser"
+        >
+          @if (isCheckingUser) {
+            <span>Checking...</span>
+          } @else {
+            <span>Next</span>
+          }
+        </button>
+      }
+
+      <!-- Login Button -->
+      @if (showPassword) {
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="action-button"
+          (click)="onSubmit()"
+          [disabled]="isLoggingIn"
+        >
+          @if (isLoggingIn) {
+            <span>Logging in...</span>
+          } @else {
+            <span>Login</span>
+          }
+        </button>
+      }
+    </form>
+  </mat-card>
+</div>
