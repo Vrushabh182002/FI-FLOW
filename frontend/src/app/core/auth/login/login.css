@@ -103,7 +103,7 @@ form {
 
   margin: 0 0 16px;
 
-  padding: 0 !important;
+  padding: 10px !important;
 
   min-width: auto !important;
 
@@ -121,8 +121,7 @@ form {
 }
 
 .back-icon {
-  margin-right: 6px;
-
+  /* margin-right: 6px; */
   font-size: 18px;
 }
 
