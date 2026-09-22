@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { SHARED_IMPORTS } from '../../../shared/constants/shared-imports';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../auth-services';
+import { Router } from '@angular/router';
 
 @Component({
   standalone: true,
@@ -13,6 +14,7 @@ import { AuthService } from '../auth-services';
 export class Login implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private router = inject(Router);
 
   loginForm!: FormGroup;
 
@@ -39,14 +41,10 @@ export class Login implements OnInit {
       return;
     }
 
-    const username = usernameControl?.value;
-
     this.isCheckingUser = true;
-
     this.showPassword = true;
 
     // Prevent username from being changed
-    this.loginForm.get('username')?.disable();
     // this.authService.checkUser(username).subscribe({
     //   next: (response) => {
     //     this.isCheckingUser = false;
@@ -54,6 +52,7 @@ export class Login implements OnInit {
     //     if (response.exists) {
     //       // Move to password step
     //       // this.showPassword = true;
+    this.loginForm.get('username')?.disable();
     //       // // Prevent username from being changed
     //       // this.loginForm.get('username')?.disable();
     //       // Optional: focus password field
@@ -96,23 +95,24 @@ export class Login implements OnInit {
       return;
     }
 
-    const { username, password } = this.loginForm.getRawValue();
+    const data = this.loginForm.getRawValue();
+    const payload = {
+      username: data.username,
+      password: data.password,
+    };
 
     this.isLoggingIn = true;
 
-    this.authService.login(username, password).subscribe({
+    this.authService.login(payload).subscribe({
       next: (response) => {
         this.isLoggingIn = false;
 
         console.log('Login successful:', response);
-
         // Navigate to dashboard etc.
+        // this.router.navigateByUrl('/');
       },
-
       error: (error) => {
         this.isLoggingIn = false;
-
-        console.error('Login failed:', error);
       },
     });
   }
