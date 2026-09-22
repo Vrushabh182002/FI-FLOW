@@ -1,0 +1,159 @@
+<section class="register-container">
+  <div class="left">
+    <img src="/FI-LOGO.png" alt="Logo" />
+  </div>
+
+  <div class="right">
+    <mat-card class="register-card">
+      <!-- Header -->
+      <div class="register-header">
+        <h2>Create Account</h2>
+        <p>Register to get started</p>
+      </div>
+
+      <form [formGroup]="registerForm">
+        <!-- Name -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Name</mat-label>
+
+          <input
+            matInput
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Enter your name"
+            autocomplete="name"
+          />
+
+          @if (
+            registerForm.get('name')?.hasError('required') && registerForm.get('name')?.touched
+          ) {
+            <mat-error> Name is required </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Username -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+
+          <input
+            matInput
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+          />
+
+          @if (
+            registerForm.get('username')?.hasError('required') &&
+            registerForm.get('username')?.touched
+          ) {
+            <mat-error> Username is required </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Role -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Role</mat-label>
+
+          <mat-select formControlName="role">
+            @for (role of roles; track role.value) {
+              <mat-option [value]="role.value">
+                {{ role.label }}
+              </mat-option>
+            }
+          </mat-select>
+
+          @if (
+            registerForm.get('role')?.hasError('required') && registerForm.get('role')?.touched
+          ) {
+            <mat-error> Role is required </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+
+          <input
+            matInput
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+          />
+
+          @if (
+            registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched
+          ) {
+            <mat-error> Email is required </mat-error>
+          }
+
+          @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+            <mat-error> Please enter a valid email address </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Password -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+
+          <input
+            matInput
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="new-password"
+          />
+
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            @if (showPassword) {
+              <span>◉</span>
+            } @else {
+              <span>○</span>
+            }
+          </button>
+
+          @if (
+            registerForm.get('password')?.hasError('required') &&
+            registerForm.get('password')?.touched
+          ) {
+            <mat-error> Password is required </mat-error>
+          }
+
+          @if (
+            registerForm.get('password')?.hasError('minlength') &&
+            registerForm.get('password')?.touched
+          ) {
+            <mat-error> Password must be at least 6 characters </mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Register Button -->
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="action-button"
+          (click)="onSubmit()"
+          [disabled]="isRegistering"
+        >
+          @if (isRegistering) {
+            <span>Creating account...</span>
+          } @else {
+            <span>Register</span>
+          }
+        </button>
+      </form>
+    </mat-card>
+  </div>
+</section>
