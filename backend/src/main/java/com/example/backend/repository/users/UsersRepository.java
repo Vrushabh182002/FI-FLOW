@@ -1,7 +1,11 @@
-package com.example.backend.repository.profile;
+package com.example.backend.repository.users;
 
 import com.example.backend.models.auth.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ProfileRepository extends JpaRepository<User, Integer> {
+import java.util.Optional;
+
+public interface UsersRepository extends JpaRepository<User, Integer> {
+    Optional<User> findByUsername(String username);
+    Optional<User> findByEmail(String email);
 }
