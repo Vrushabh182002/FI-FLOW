@@ -1,4 +1,4 @@
-package com.example.backend.DTOs.profile;
+package com.example.backend.DTOs.users;
 
 import com.example.backend.models.auth.Role;
 import lombok.*;
@@ -7,8 +7,9 @@ import lombok.*;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProfileInfo {
+public class UsersInfo {
 
+    private Long id;
     private String name;
     private String username;
     private String email;
