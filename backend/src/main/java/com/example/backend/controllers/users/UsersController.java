@@ -1,28 +1,29 @@
-package com.example.backend.controllers.profile;
+package com.example.backend.controllers.users;
 
-import com.example.backend.DTOs.profile.ProfileInfo;
-import com.example.backend.services.profile.ProfileService;
+import com.example.backend.DTOs.users.UsersInfo;
+import com.example.backend.services.users.UsersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/users")
-public class ProfileController {
+@RequestMapping("/user")
+public class UsersController {
 
-    private final ProfileService profileService;
+    private final UsersService usersService;
 
-    public ProfileController(ProfileService profileService) {
-        this.profileService = profileService;
+    public UsersController(UsersService usersService) {
+        this.usersService = usersService;
     }
 
     @GetMapping("/all-users")
-    public ResponseEntity<List<ProfileInfo>> getProfileInfo(){
-        return
+    public ResponseEntity<List<UsersInfo>> getProfileInfo(){
+        return ResponseEntity.ok(usersService.getUserInfo());
     }
 
-    @PostMapping("/{id}")
-    public ResponseEntity<ProfileInfo> getProfileInfo(@PathVariable Integer id){
+    @GetMapping("/{id}")
+    public ResponseEntity<UsersInfo> getProfileInfoById(@PathVariable Integer id){
+        return ResponseEntity.ok(usersService.getUserById(id));
     }
 }
