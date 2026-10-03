@@ -1,6 +1,6 @@
 <section class="login-container">
   <div class="left">
-    <img src="/FI-LOGO.png">
+    <img src="/FI-LOGO.png" />
   </div>
   <div class="right">
     <mat-card class="login-card">
@@ -82,11 +82,12 @@
             (click)="onNext()"
             [disabled]="isCheckingUser"
           >
-            @if (isCheckingUser) {
+            <!-- @if (isCheckingUser) {
               <span>Checking...</span>
             } @else {
               <span>Next</span>
-            }
+            } -->
+            <span>{{ isCheckingUser ? 'Checking...' : 'Next' }}</span>
           </button>
         }
 
