@@ -3,6 +3,7 @@ package com.example.backend.controllers.auth;
 import com.example.backend.DTOs.auth.AuthResponse;
 import com.example.backend.DTOs.auth.LoginRequest;
 import com.example.backend.DTOs.auth.RegisterRequest;
+import com.example.backend.DTOs.auth.UserExistResponse;
 import com.example.backend.services.auth.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -89,9 +90,9 @@ public class AuthController {
                 .body(Map.of("message", "Logged out successfully"));
     }
 
-    @GetMapping("/check-user")
-    public boolean checkUser(@Valid @RequestParam String username) {
-        return authService.checkuser(username);
+    @GetMapping("/check-user/{username}")
+    public ResponseEntity<UserExistResponse> checkUser(@Valid @PathVariable String username) {
+        return  ResponseEntity.ok(authService.checkuser(username));
     }
 
     private ResponseEntity<?> handleValidationErrors(BindingResult result) {
