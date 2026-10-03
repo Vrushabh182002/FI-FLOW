@@ -3,6 +3,7 @@ import { SHARED_IMPORTS } from '../../../shared/constants/shared-imports';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../auth-services';
 import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   standalone: true,
@@ -12,10 +13,16 @@ import { Router } from '@angular/router';
   templateUrl: './login.html',
 })
 export class Login implements OnInit {
+  
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private toast = inject(ToastrService);
 
+  // constructor(
+  //   private toast: ToastrS
+  // )
+  
   loginForm!: FormGroup;
 
   showPassword = false;
@@ -36,42 +43,62 @@ export class Login implements OnInit {
   onNext(): void {
     const usernameControl = this.loginForm.get('username')?.value;
 
-    if (usernameControl == null || usernameControl.trim() === '' || usernameControl == undefined) {
+    if (!usernameControl || usernameControl.trim() === '') {
       this.loginForm.get('username')?.markAsTouched();
+      this.toast.warning('Username is required', '',{
+            progressBar:true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center'
+          });
       return;
     }
 
     this.isCheckingUser = true;
-    this.showPassword = true;
 
     // Prevent username from being changed
-    // this.authService.checkUser(username).subscribe({
-    //   next: (response) => {
-    //     this.isCheckingUser = false;
+    this.authService.checkUser(usernameControl).subscribe({
+      next: (response) => {
+        this.isCheckingUser = false;
 
-    //     if (response.exists) {
-    //       // Move to password step
-    //       // this.showPassword = true;
-    this.loginForm.get('username')?.disable();
-    //       // // Prevent username from being changed
-    //       // this.loginForm.get('username')?.disable();
-    //       // Optional: focus password field
-    //     } else {
-    //       // User doesn't exist
-    //       console.log('User not found');
+        if (response) {
+          // Move to password step
+          this.showPassword = true;
+          this.loginForm.get('username')?.disable();
+          // // Prevent username from being changed
+          // this.loginForm.get('username')?.disable();
+          // Optional: focus password field
+        } else {
+          // User doesn't exist
+          
+          this.toast.warning('Your username does not exists', 'Check your username',{
+            progressBar:true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center'
+          });
 
-    //       usernameControl?.setErrors({
-    //         userNotFound: true,
-    //       });
-    //     }
-    //   },
+          this.loginForm.controls['username'].setValue(null);
+          this.isCheckingUser = false;
+          // usernameControl?.setErrors({
+          //   userNotFound: true,
+          // });
+        }
+      },
 
-    //   error: (error) => {
-    //     this.isCheckingUser = false;
+      error: (error) => {
+        this.isCheckingUser = false;
 
-    //     console.error('Error checking user:', error);
-    //   },
-    // });
+        console.error('Error checking user:', error);
+
+        this.toast.error(
+          'Something went wrong while checking your username.',
+          'Error',
+          {
+            progressBar: true,
+            positionClass: 'toast-bottom-center'
+          }
+        );
+      },
+    });
   }
 
   onBack(): void {
