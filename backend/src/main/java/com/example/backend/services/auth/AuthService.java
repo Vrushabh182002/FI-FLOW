@@ -3,6 +3,7 @@ package com.example.backend.services.auth;
 import com.example.backend.DTOs.auth.AuthResponse;
 import com.example.backend.DTOs.auth.LoginRequest;
 import com.example.backend.DTOs.auth.RegisterRequest;
+import com.example.backend.DTOs.auth.UserExistResponse;
 import com.example.backend.models.auth.User;
 import com.example.backend.repository.auth.AuthRepository;
 import com.example.backend.repository.users.UsersRepository;
@@ -12,6 +13,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -59,8 +62,7 @@ public class AuthService {
         return AuthResponse.builder().token(jwtToken).build();
     }
 
-    public boolean checkuser(String username){
-        var user = userRepository.findByUsername(username);
-        return user.isPresent();
+    public UserExistResponse checkuser(String username){
+        return new UserExistResponse(userRepository.existsByUsername(username));
     }
 }
