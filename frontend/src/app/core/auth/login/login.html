@@ -61,7 +61,7 @@
               formControlName="password"
               placeholder="Enter your password"
               autocomplete="current-password"
-              (keyup.enter)="onSubmit()"
+              (keyup.enter)="onLogin()"
             />
 
             @if (
@@ -98,7 +98,7 @@
             color="primary"
             type="submit"
             class="action-button"
-            (click)="onSubmit()"
+            (click)="onLogin()"
             [disabled]="isLoggingIn"
           >
             @if (isLoggingIn) {

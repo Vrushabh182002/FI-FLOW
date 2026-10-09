@@ -13,7 +13,6 @@ import { ToastrService } from 'ngx-toastr';
   templateUrl: './login.html',
 })
 export class Login implements OnInit {
-  
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -22,7 +21,7 @@ export class Login implements OnInit {
   // constructor(
   //   private toast: ToastrS
   // )
-  
+
   loginForm!: FormGroup;
 
   showPassword = false;
@@ -45,11 +44,11 @@ export class Login implements OnInit {
 
     if (!usernameControl || usernameControl.trim() === '') {
       this.loginForm.get('username')?.markAsTouched();
-      this.toast.warning('Username is required', '',{
-            progressBar:true,
-            progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center'
-          });
+      this.toast.warning('Username is required', '', {
+        progressBar: true,
+        progressAnimation: 'decreasing',
+        positionClass: 'toast-bottom-center',
+      });
       return;
     }
 
@@ -69,11 +68,11 @@ export class Login implements OnInit {
           // Optional: focus password field
         } else {
           // User doesn't exist
-          
-          this.toast.warning('Your username does not exists', 'Check your username',{
-            progressBar:true,
+
+          this.toast.warning('Your username does not exists', 'Check your username', {
+            progressBar: true,
             progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center'
+            positionClass: 'toast-bottom-center',
           });
 
           this.loginForm.controls['username'].setValue(null);
@@ -89,14 +88,10 @@ export class Login implements OnInit {
 
         console.error('Error checking user:', error);
 
-        this.toast.error(
-          'Something went wrong while checking your username.',
-          'Error',
-          {
-            progressBar: true,
-            positionClass: 'toast-bottom-center'
-          }
-        );
+        this.toast.error('Something went wrong while checking your username.', 'Error', {
+          progressBar: true,
+          positionClass: 'toast-bottom-center',
+        });
       },
     });
   }
@@ -116,7 +111,7 @@ export class Login implements OnInit {
     this.loginForm.get('username')?.setErrors(null);
   }
 
-  onSubmit(): void {
+  onLogin(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -135,6 +130,8 @@ export class Login implements OnInit {
         this.isLoggingIn = false;
 
         console.log('Login successful:', response);
+        this.router.navigateByUrl('/');
+
         // Navigate to dashboard etc.
         // this.router.navigateByUrl('/');
       },
