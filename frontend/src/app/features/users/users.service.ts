@@ -1,0 +1,58 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { catchError, map } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+@Injectable({
+  providedIn: 'root',
+})
+
+export class UsersService {
+  private http = inject(HttpClient);
+  private prefix = environment.backendUrl;
+
+  getAllUsers() {
+    return this.http.get(`${this.prefix}/users/users-list`).pipe(
+      map((res: any) => res?.data),
+      catchError((error) => {
+        throw error;
+      }),
+    );
+  }
+
+  getUserById(id: string) {
+    return this.http.get(`${this.prefix}/users/${id}`).pipe(
+      map((res: any) => res?.data),
+      catchError((error) => {
+        throw error;
+      }),
+    );
+  }
+
+  createUser(data: any) {
+    return this.http.post('', data).pipe(
+      map((res: any) => res?.data),
+      catchError((error) => {
+        throw error;
+      }),
+    );
+  }
+
+  updateUserById(id: string, data: any) {
+    return this.http.put(`/${id}`, data).pipe(
+      map((res: any) => res?.data),
+      catchError((error) => {
+        throw error;
+      }),
+    );
+  }
+
+  deleteUserById(id: string) {
+    return this.http.delete(`/${id}`).pipe(
+      map((res: any) => res?.data),
+      catchError((error) => {
+        throw error;
+      }),
+    );
+  }
+}
