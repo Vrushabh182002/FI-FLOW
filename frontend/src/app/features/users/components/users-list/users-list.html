@@ -1,0 +1,13 @@
+<mat-tab-group [(selectedIndex)]="selectedIndex">
+  
+    <mat-tab label="Users List">
+        <custom-grid [columns]="cols" [rows]="rows">
+        </custom-grid>
+    </mat-tab>
+    
+    @if (addUser) {
+        <mat-tab>
+            <app-users (closeTab)="addUser = false"></app-users>
+        </mat-tab>
+    }
+</mat-tab-group>    
