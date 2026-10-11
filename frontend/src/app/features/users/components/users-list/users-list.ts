@@ -1,39 +1,88 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { SHARED_IMPORTS } from '../../../../shared/constants/shared-imports';
-import { UsersComponent } from '../../users';
 import { CustomGrid } from '../../../../shared/components/custom-grid/custom-grid';
-import { forkJoin } from 'rxjs';
 import { UsersService } from '../../users.service';
+import { ToastrService } from 'ngx-toastr';
+import { AuthService } from '../../../../core/auth/auth-services';
+import { UsersForm } from '../users-form/users-form';
 
 @Component({
-  imports: [...SHARED_IMPORTS, UsersComponent, CustomGrid],
+  imports: [...SHARED_IMPORTS, UsersForm, CustomGrid],
   standalone: true,
   selector: 'app-users-list',
   styleUrl: './users-list.css',
   templateUrl: './users-list.html',
 })
 export class UsersList {
-  @Output() closeTab = new EventEmitter<boolean>();
   private service = inject(UsersService);
+  private cdr = inject(ChangeDetectorRef);
+  private toast = inject(ToastrService);
+  private authService = inject(AuthService);
 
-  selectedIndex: number = 0;
+  public selectedIndex: number = 0;
   rows: any[] = [];
   cols: any[] = [];
   addUser: boolean = false;
 
   ngOnInit() {
     this.setcols();
+    this.loadUsers();
+  }
 
-    forkJoin({
-      rows: this.service.getAllUsers(),
-    }).subscribe({
+  loadUsers() {
+    this.service.getAllUsers().subscribe({
       next: (res: any) => {
-        this.rows = res.rows.map((row: any, index: number) => ({
+        this.rows = res.map((row: any, index: number) => ({
           sno: index + 1,
           ...row,
         }));
+
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error fetching users:', error);
+        this.toast.error('Unable to load users', 'Error');
       },
     });
+  }
+
+  openUserForm() {
+    this.authService.checkAuth().subscribe({
+      next: (res: any) => {
+        const role = res.role?.[0]?.authority;
+
+        if (role === 'ADMIN') {
+          this.addUser = true;
+          this.selectedIndex = 1;
+        } else {
+          this.toast.error(
+            'Unauthorized',
+            "You don't have the authority to add new users",
+            {
+              progressBar: true,
+              progressAnimation: 'decreasing',
+              positionClass: 'toast-bottom-center',
+            }
+          );
+        }
+      },
+      error: () => {
+        this.toast.error(
+          'Authorization Error',
+          'Unable to verify your permissions',
+          {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
+        );
+      }
+    });
+  }
+
+  accessForm(): void {
+    this.addUser = false;
+    this.selectedIndex = 0;
   }
 
   setcols() {
@@ -80,42 +129,4 @@ export class UsersList {
       },
     ];
   }
-
-  // setRows() {
-  //   this.rows = [
-  //     {
-  //       name: 'John Doe',
-  //       email: 'john.doe@example.com',
-  //       username: 'johndoe',
-  //       role: 'SUPER ADMIN',
-  //     },
-  //     {
-  //       name: 'Jane Smith',
-  //       email: 'jane.smith@example.com',
-  //       username: 'janesmith',
-  //       role: 'ADMIN',
-  //     },
-  //     {
-  //       name: 'Rahul Patel',
-  //       email: 'rahul.patel@example.com',
-  //       username: 'rahulpatel',
-  //       role: 'USER',
-  //     },
-  //     {
-  //       name: 'Priya Sharma',
-  //       email: 'priya.sharma@example.com',
-  //       username: 'priyasharma',
-  //       role: 'ADMIN',
-  //     },
-  //     {
-  //       name: 'Amit Kumar',
-  //       email: 'amit.kumar@example.com',
-  //       username: 'amitkumar',
-  //       role: 'USER',
-  //     },
-  //   ].map((row, index) => ({
-  //     sno: index + 1,
-  //     ...row,
-  //   }));
-  // }
 }

@@ -1,13 +1,14 @@
+<button mat-raised-button color="primary" (click)="openUserForm()"> Add User </button>
 <mat-tab-group [(selectedIndex)]="selectedIndex">
-  
+
     <mat-tab label="Users List">
         <custom-grid [columns]="cols" [rows]="rows">
         </custom-grid>
     </mat-tab>
     
     @if (addUser) {
-        <mat-tab>
-            <app-users (closeTab)="addUser = false"></app-users>
+        <mat-tab label="Add User">
+            <app-users-form (closeTab)="accessForm()"></app-users-form>
         </mat-tab>
     }
 </mat-tab-group>    
