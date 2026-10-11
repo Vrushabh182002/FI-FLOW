@@ -12,15 +12,15 @@ export class UsersService {
   private prefix = environment.backendUrl;
 
   getAllUsers() {
-    return this.http.get(`${this.prefix}/users/users-list`).pipe(
-      map((res: any) => res?.data),
+    return this.http.get(`${this.prefix}/users/all-users`).pipe(
+      map((res: any) => res),
       catchError((error) => {
         throw error;
       }),
     );
   }
 
-  getUserById(id: string) {
+  getUserById(id: string | number) {
     return this.http.get(`${this.prefix}/users/${id}`).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
@@ -38,7 +38,7 @@ export class UsersService {
     );
   }
 
-  updateUserById(id: string, data: any) {
+  updateUserById(id: string | number, data: any) {
     return this.http.put(`/${id}`, data).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
@@ -47,7 +47,7 @@ export class UsersService {
     );
   }
 
-  deleteUserById(id: string) {
+  deleteUserById(id: string | number) {
     return this.http.delete(`/${id}`).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
