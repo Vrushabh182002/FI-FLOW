@@ -3,9 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
+interface UserRole {
+  authority: string;
+}
+
 interface AuthStatus {
   authenticated: boolean;
   username?: string;
+  role: UserRole[];
 }
 
 @Injectable({
