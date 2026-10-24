@@ -15,6 +15,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -93,6 +94,15 @@ public class AuthController {
     @GetMapping("/check-user/{username}")
     public ResponseEntity<UserExistResponse> checkUser(@Valid @PathVariable String username) {
         return  ResponseEntity.ok(authService.checkuser(username));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("authenticated", false));
+        }
+
+        return ResponseEntity.ok(Map.of("authenticated", true,"username", authentication.getName(),"role", authentication.getAuthorities()));
     }
 
     private ResponseEntity<?> handleValidationErrors(BindingResult result) {
