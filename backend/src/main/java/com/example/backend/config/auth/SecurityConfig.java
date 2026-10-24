@@ -32,12 +32,17 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/auth/**")
-                        .permitAll()
-//                        .requestMatchers("/api/auth/register")
-//                        .hasAuthority("SUPERADMIN")
+                            "/api/auth/login",
+                            "/api/auth/register",
+                            "/api/auth/check-user/**"
+                        ).permitAll()
+
+                        .requestMatchers("/api/auth/me")
+                        .authenticated()
                         .anyRequest()
                         .authenticated()
+//                        .requestMatchers("/api/auth/register")
+//                        .hasAuthority("SUPERADMIN")
                 )
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, authException) -> {
