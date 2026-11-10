@@ -1,0 +1,27 @@
+<div class="dialog-container">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="dialog-icon">
+      <mat-icon>help_outline</mat-icon>
+    </div>
+
+    <h2 mat-dialog-title>
+      {{ title }}
+    </h2>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="dialog-content">
+    <p>{{ message }}</p>
+  </div>
+
+  <!-- Dialog Actions -->
+  <div mat-dialog-actions class="dialog-actions">
+    <button mat-stroked-button color="primary" class="no-button" (click)="onDismiss()">No</button>
+
+    <button mat-raised-button color="primary" class="yes-button" (click)="onConfirm()">
+      <mat-icon>check</mat-icon>
+      Yes
+    </button>
+  </div>
+</div>

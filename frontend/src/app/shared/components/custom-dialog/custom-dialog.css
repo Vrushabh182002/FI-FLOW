@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+/* Main container */
+
+.dialog-container {
+  min-width: 350px;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+/* Header */
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px 18px;
+}
+
+.dialog-icon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eaf1ff;
+  color: #315eb8;
+}
+
+.dialog-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #252b36;
+}
+
+/* Content */
+
+.dialog-content {
+  padding: 8px 8px 20px !important;
+  color: #626b78;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dialog-content p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Actions */
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 8px 8px !important;
+  margin: 0;
+}
+
+.dialog-actions button {
+  min-width: 95px;
+  height: 40px;
+  border-radius: 7px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.no-button {
+  border-color: #d5d9e0;
+  color: #4b5563;
+}
+
+.no-button:hover {
+  background: #f3f4f6;
+}
+
+.yes-button {
+  background: #315eb8;
+  color: #ffffff;
+}
+
+.yes-button:hover {
+  background: #244b98;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+
+  .dialog-container {
+    min-width: unset;
+  }
+
+  .dialog-header h2 {
+    font-size: 17px;
+  }
+
+  .dialog-actions button {
+    flex: 1;
+  }
+
+}
