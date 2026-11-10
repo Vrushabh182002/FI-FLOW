@@ -23,6 +23,7 @@ export class Login implements OnInit {
   showPassword = false;
   isCheckingUser = false;
   isLoggingIn = false;
+  hidePassword = true;
 
   ngOnInit() {
     this.initiateFormGroup();
@@ -125,5 +126,9 @@ export class Login implements OnInit {
         });
       },
     });
+  }
+
+  togglePassword(): void {
+    this.hidePassword = !this.hidePassword;
   }
 }
