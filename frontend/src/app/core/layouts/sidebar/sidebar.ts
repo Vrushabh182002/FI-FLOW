@@ -22,7 +22,7 @@ export class Sidebar {
 
   readonly navigationLinks: SidebarLink[] = [
     { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
-    { label: 'Users', route: '/users', icon: 'people' },
+    { label: 'Users', route: '/users/users-list', icon: 'people' },
     { label: 'Products', route: '/products', icon: 'inventory_2' },
     { label: 'Inventory', route: '/inventory', icon: 'warehouse' },
     { label: 'Suppliers', route: '/suppliers', icon: 'local_shipping' },
