@@ -88,11 +88,6 @@
             (click)="onNext()"
             [disabled]="isCheckingUser"
           >
-            <!-- @if (isCheckingUser) {
-              <span>Checking...</span>
-            } @else {
-              <span>Next</span>
-            } -->
             <span>{{ isCheckingUser ? 'Checking...' : 'Next' }}</span>
           </button>
         }
