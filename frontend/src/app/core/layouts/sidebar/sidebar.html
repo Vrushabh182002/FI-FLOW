@@ -1,8 +1,77 @@
-<nav>
-  <a routerLink="/dashboard">Dashboard</a>
-  <a routerLink="/products">Products</a>
-  <a routerLink="/inventory">Inventory</a>
-  <a routerLink="/suppliers">Suppliers</a>
-  <a routerLink="/orders">Orders</a>
-  <a routerLink="/reports">Reports</a>
-</nav>
+<!-- Mobile overlay -->
+@if (isOpen) {
+  <div
+    class="sidebar-overlay"
+    (click)="closeSidebar()"
+    aria-hidden="true">
+  </div>
+}
+
+<aside
+  class="sidebar"
+  [class.sidebar-open]="isOpen"
+  aria-label="Admin navigation">
+
+  <!-- Sidebar Brand -->
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <mat-icon class="material-symbols-outlined">grid_view</mat-icon>
+    </div>
+
+    <div class="brand-details">
+      <h2>Admin Panel</h2>
+      <span>Management System</span>
+    </div>
+
+    <button
+      class="mobile-close"
+      type="button"
+      (click)="closeSidebar()"
+      aria-label="Close navigation">
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <div class="sidebar-content">
+    <p class="sidebar-section-title">MAIN MENU</p>
+
+    <nav class="sidebar-nav">
+      @for (item of navigationLinks; track item.route) {
+        <a
+          class="sidebar-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeSidebar()">
+
+          <mat-icon class="material-symbols-outlined sidebar-icon">
+            {{ item.icon }}
+          </mat-icon>
+
+          <span class="sidebar-label">
+            {{ item.label }}
+          </span>
+
+          @if (item.route === '/dashboard') {
+            <span class="nav-indicator"></span>
+          }
+        </a>
+      }
+    </nav>
+  </div>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-content">
+      <div class="footer-icon">
+        <mat-icon class="material-symbols-outlined">admin_panel_settings</mat-icon>
+      </div>
+
+      <div>
+        <p>Admin Workspace</p>
+        <span>Management Portal</span>
+      </div>
+    </div>
+  </div>
+</aside>
