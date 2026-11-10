@@ -1,7 +1,30 @@
-<h1>My App</h1>
-<app-header> </app-header>
-<app-sidebar> </app-sidebar>
-<main>
-  <router-outlet></router-outlet>
-</main>
-<app-footer> </app-footer>
+<div class="app-layout">
+
+  <!-- Header -->
+  <app-header
+    (menuClicked)="toggleSidebar()">
+  </app-header>
+
+  <div class="layout-body">
+
+    <!-- Sidebar -->
+    <app-sidebar
+      [isOpen]="isSidebarOpen"
+      (closed)="closeSidebar()">
+    </app-sidebar>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <main class="page-content">
+        <router-outlet></router-outlet>
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <app-footer></app-footer>
+
+</div>

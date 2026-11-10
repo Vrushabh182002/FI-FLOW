@@ -10,4 +10,16 @@ import { SHARED_IMPORTS } from '../../../shared/constants/shared-imports';
   styleUrl: './main-layout.css',
   templateUrl: './main-layout.html',
 })
-export class MainLayout {}
+export class MainLayout {
+
+  isSidebarOpen = false;
+
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
+  }
+
+}
