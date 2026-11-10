@@ -18,10 +18,6 @@ export class Login implements OnInit {
   private router = inject(Router);
   private toast = inject(ToastrService);
 
-  // constructor(
-  //   private toast: ToastrS
-  // )
-
   loginForm!: FormGroup;
 
   showPassword = false;
@@ -63,12 +59,7 @@ export class Login implements OnInit {
           // Move to password step
           this.showPassword = true;
           this.loginForm.get('username')?.disable();
-          // // Prevent username from being changed
-          // this.loginForm.get('username')?.disable();
-          // Optional: focus password field
         } else {
-          // User doesn't exist
-
           this.toast.warning('Your username does not exists', 'Check your username', {
             progressBar: true,
             progressAnimation: 'decreasing',
@@ -77,16 +68,11 @@ export class Login implements OnInit {
 
           this.loginForm.controls['username'].setValue(null);
           this.isCheckingUser = false;
-          // usernameControl?.setErrors({
-          //   userNotFound: true,
-          // });
         }
       },
 
       error: (error) => {
         this.isCheckingUser = false;
-
-        console.error('Error checking user:', error);
 
         this.toast.error('Something went wrong while checking your username.', 'Error', {
           progressBar: true,
@@ -128,15 +114,15 @@ export class Login implements OnInit {
     this.authService.login(payload).subscribe({
       next: (response) => {
         this.isLoggingIn = false;
-
-        console.log('Login successful:', response);
         this.router.navigateByUrl('/');
-
-        // Navigate to dashboard etc.
-        // this.router.navigateByUrl('/');
       },
       error: (error) => {
         this.isLoggingIn = false;
+        this.toast.error('Invalid Password', 'Login Failed', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
       },
     });
   }
