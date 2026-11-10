@@ -13,8 +13,10 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.core.Authentication;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 @RequiredArgsConstructor
@@ -25,7 +27,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
-
+    private static final Logger log =
+            LoggerFactory.getLogger(AuthService.class);
     public AuthResponse register(RegisterRequest registerRequest) {
 
         if(repository.findByUsername(registerRequest.getUsername()).isPresent()){
@@ -42,6 +45,7 @@ public class AuthService {
                 .email(registerRequest.getEmail())
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .role(registerRequest.getRole())
+                .activeFlag(1)
                 .build();
 
         repository.save(user);
@@ -49,20 +53,54 @@ public class AuthService {
         return AuthResponse.builder().token(jwtToken).build();
     }
 
+    // public AuthResponse login(LoginRequest loginRequest) {
+
+    //     authenticationManager.authenticate(
+    //             new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword())
+    //     );
+
+    //     var user = repository.findByUsername(loginRequest.getUsername())
+    //             .orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+
+    //     var jwtToken = jwtService.generateToken(user);
+    //     return AuthResponse.builder().token(jwtToken).build();
+    // }
+
     public AuthResponse login(LoginRequest loginRequest) {
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword())
-        );
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                loginRequest.getUsername(),
+                                loginRequest.getPassword()
+                        )
+                );
 
-        var user = repository.findByUsername(loginRequest.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("Username not found"));
+        User user = (User) authentication.getPrincipal();
 
-        var jwtToken = jwtService.generateToken(user);
-        return AuthResponse.builder().token(jwtToken).build();
+        String jwtToken = jwtService.generateToken(user);
+
+        return AuthResponse.builder()
+                .token(jwtToken)
+                .build();
     }
 
-    public UserExistResponse checkuser(String username){
-        return new UserExistResponse(userRepository.existsByUsername(username));
+//    public UserExistResponse checkuser(String username){
+//        return new UserExistResponse(repository.existsByUsername(username));
+//    }
+
+    public UserExistResponse checkuser(String username) {
+
+        long startTime = System.nanoTime();
+
+        boolean exists = userRepository.existsByUsername(username);
+
+        long endTime = System.nanoTime();
+
+        long durationMs = (endTime - startTime) / 1_000_000;
+
+        log.info("Username existence database query took: {} ms", durationMs);
+
+        return new UserExistResponse(exists);
     }
 }
