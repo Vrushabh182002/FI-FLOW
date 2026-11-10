@@ -16,7 +16,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,7 +27,7 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
-
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
     private ResponseCookie createCookie(String name, String value, long maxAge) {
         return ResponseCookie.from(name,value)
                 .httpOnly(true)
@@ -91,9 +92,28 @@ public class AuthController {
                 .body(Map.of("message", "Logged out successfully"));
     }
 
+//    @GetMapping("/check-user/{username}")
+//    public ResponseEntity<UserExistResponse> checkUser(@Valid @PathVariable String username) {
+//        return  ResponseEntity.ok(authService.checkuser(username));
+//    }
+
     @GetMapping("/check-user/{username}")
-    public ResponseEntity<UserExistResponse> checkUser(@Valid @PathVariable String username) {
-        return  ResponseEntity.ok(authService.checkuser(username));
+    public ResponseEntity<?> checkUser(@PathVariable String username) {
+
+        long start = System.nanoTime();
+
+        log.info("CHECK USER: Controller started");
+
+        UserExistResponse response = authService.checkuser(username);
+
+        long end = System.nanoTime();
+
+        log.info(
+                "CHECK USER: Controller completed in {} ms",
+                (end - start) / 1_000_000
+        );
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/me")
