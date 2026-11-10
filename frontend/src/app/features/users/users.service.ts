@@ -13,7 +13,7 @@ export class UsersService {
 
   getAllUsers() {
     return this.http.get(`${this.prefix}/users/all-users`).pipe(
-      map((res: any) => res),
+      map((res: any) => res?.data),
       catchError((error) => {
         throw error;
       }),
