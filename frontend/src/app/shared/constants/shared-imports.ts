@@ -4,10 +4,12 @@ import { MatAutocomplete } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCard, MatCardModule } from '@angular/material/card';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatDivider } from '@angular/material/divider';
 import { MatExpansionPanel } from '@angular/material/expansion';
 import { MatError, MatFormField, MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSpinner } from '@angular/material/progress-spinner';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSlider } from '@angular/material/slider';
@@ -23,7 +25,7 @@ export const SHARED_IMPORTS = [
 
   MatIcon,
   MatExpansionPanel,
-  
+
   MatSlideToggle,
   MatSlider,
 
@@ -34,7 +36,9 @@ export const SHARED_IMPORTS = [
   MatSelect,
   MatDialogModule,
   MatAutocomplete,
-
+  MatDivider,
+  MatSpinner,
+  
   MatButtonModule,
   MatInputModule,
 
