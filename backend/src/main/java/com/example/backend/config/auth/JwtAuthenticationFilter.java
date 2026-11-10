@@ -79,4 +79,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             response.getWriter().write("{\"error\": \"Invalid or malformed token.\"}");
         }
     }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+        String path = request.getServletPath();
+        return path.equals("/api/auth/login") || path.equals("/api/auth/register") || path.startsWith("/api/auth/check-user/");
+    }
 }
