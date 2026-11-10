@@ -3,6 +3,16 @@
     box-sizing: border-box;
 }
 
+.custom-dialog-backdrop {
+  background: rgba(15, 23, 42, 0.60);
+  backdrop-filter: blur(3px);
+}
+
+.custom-dialog-panel {
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
 /* ==========================================
    Global Angular Material Tab Styling
    ========================================== */
