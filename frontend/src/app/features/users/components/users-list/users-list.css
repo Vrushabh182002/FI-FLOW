@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 0;
+}
+
+.list-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: #252b36;
+}
+
+.list-header p {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+
+.list-header button {
+  height: 42px;
+  border-radius: 6px;
+  padding: 0 20px;
+}
+
+@media (max-width: 600px) {
+  .list-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

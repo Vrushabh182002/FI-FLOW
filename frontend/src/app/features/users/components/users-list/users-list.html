@@ -1,14 +1,23 @@
-<button mat-raised-button color="primary" (click)="openUserForm()"> Add User </button>
 <mat-tab-group [(selectedIndex)]="selectedIndex">
+  <mat-tab label="Users List">
+    <div class="list-header">
+      <div>
+        <h2>User Management</h2>
+        <p>Manage and monitor registered users.</p>
+      </div>
 
-    <mat-tab label="Users List">
-        <custom-grid [columns]="cols" [rows]="rows">
-        </custom-grid>
+      <button mat-raised-button color="primary" (click)="openUserForm()">
+        <mat-icon>person_add</mat-icon>
+        Add User
+      </button>
+    </div>
+
+    <custom-grid [columns]="cols" [rows]="rows"> </custom-grid>
+  </mat-tab>
+
+  @if (addUser) {
+    <mat-tab label="Add User">
+      <app-users-form (closeTab)="accessForm()" (userCreated)="loadUsers()"> </app-users-form>
     </mat-tab>
-    
-    @if (addUser) {
-        <mat-tab label="Add User">
-            <app-users-form (closeTab)="accessForm()"></app-users-form>
-        </mat-tab>
-    }
-</mat-tab-group>    
+  }
+</mat-tab-group>
