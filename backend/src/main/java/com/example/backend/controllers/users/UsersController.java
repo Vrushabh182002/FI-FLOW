@@ -46,4 +46,32 @@ public class UsersController {
 
         return ResponseEntity.ok(response);
     }
+
+    // Update Profile Information By Id
+    @PostMapping("/{id}")
+    public ResponseEntity<ApiResponse<UsersInfo>> updateProfileInfoById(@PathVariable Integer id, @RequestBody UsersInfo userInfo) {
+
+        UsersInfo updatedUser = usersService.updateUserInfo(id, userInfo);
+
+        ApiResponse<UsersInfo> response = ApiResponse.success(
+                HttpStatus.OK.value(),
+                "User updated successfully",
+                updatedUser
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Delete / Deactivate Profile Information By Id
+    @PostMapping("/{id}/deactivate")
+    public ResponseEntity<ApiResponse<UsersInfo>> deactivateProfileInfoById(@PathVariable Integer id){
+        UsersInfo deactivateUser = usersService.deactivateUserInfo(id);
+
+        ApiResponse<UsersInfo>  response = ApiResponse.success(
+                HttpStatus.OK.value(),
+                "Users deactivated successfully",
+                deactivateUser
+        );
+        return ResponseEntity.ok(response);
+    }
 }
