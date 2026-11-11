@@ -22,4 +22,9 @@ export const SHARED_CONSTANTS = {
       gstNumber: '33ADSPS7120A1ZP',
     },
   },
+
+  lookUpTypes: {
+    roles: 100000,
+  }
+  
 };
