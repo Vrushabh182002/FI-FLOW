@@ -1,77 +1,102 @@
-import {
-  Component,
-  EventEmitter,
-  Output,
-  inject
-} from '@angular/core';
-
-import {
-  FormControl,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule
-} from '@angular/forms';
-
-import { SHARED_IMPORTS } from
-  '../../../../shared/constants/shared-imports';
-
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { SHARED_IMPORTS } from '../../../../shared/constants/shared-imports';
 import { UsersService } from '../../users.service';
 import { ToastrService } from 'ngx-toastr';
+import { CommonService } from '../../../../shared/common.service';
+import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
 
 @Component({
   selector: 'app-users-form',
   standalone: true,
-
-  imports: [
-    ...SHARED_IMPORTS,
-    ReactiveFormsModule
-  ],
-
+  imports: [...SHARED_IMPORTS, ReactiveFormsModule],
   templateUrl: './users-form.html',
   styleUrl: './users-form.css'
 })
 
 export class UsersForm {
-
+  @Input() userData: any = null;
   @Output() closeTab = new EventEmitter<void>();
-
   @Output() userCreated = new EventEmitter<void>();
 
   private service = inject(UsersService);
+  private cmnService = inject(CommonService);
   private toast = inject(ToastrService);
-
+  rolesList: any[] = [];
+  usersForm!: FormGroup;
   isSubmitting = false;
   hidePassword = true;
 
-  usersForm = new FormGroup({
+  ngOnInit(): void {
+    this.initiateForm();
+    this.populateRoles();
+  }
 
-    name: new FormControl('', [
-      Validators.required,
-      Validators.maxLength(100)
-    ]),
+  ngOnChanges(changes: any): void {
+    if (changes.userData && changes.userData.currentValue) {
+      this.loadUserData(changes.userData.currentValue);
+    }
+  }
 
-    username: new FormControl('', [
-      Validators.required,
-      Validators.minLength(3),
-      Validators.maxLength(30),
-      Validators.pattern(/^[a-zA-Z0-9._-]+$/)
-    ]),
+  loadUserData(data: any) {
+    if (data) {
+      this.usersForm.patchValue({
+        name: data.name,
+        username: data.username,
+        email: data.email,
+        role: data.role
+      });
+    }
+  }
 
-    email: new FormControl('', [
-      Validators.required,
-      Validators.email
-    ]),
+  initiateForm() {
+    this.usersForm = new FormGroup({
 
-    password: new FormControl('', [
-      Validators.required,
-      Validators.minLength(8)
-    ]),
+      name: new FormControl('', [
+        Validators.required,
+        Validators.maxLength(100)
+      ]),
 
-    role: new FormControl('', [
-      Validators.required
-    ])
+      username: new FormControl('', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(30),
+        Validators.pattern(/^[a-zA-Z0-9._-]+$/)
+      ]),
 
-  });
+      email: new FormControl('', [
+        Validators.required,
+        Validators.email
+      ]),
+
+      password: new FormControl('', [
+        Validators.required,
+        Validators.minLength(8)
+      ]),
+
+      role: new FormControl('', [
+        Validators.required
+      ])
+
+    });
+  }
+
+  populateRoles() {
+    this.cmnService.getAllRoles(SHARED_CONSTANTS.lookUpTypes.roles).subscribe({
+      next: (res: any) => {
+        console.log("Response: ", res);
+        this.rolesList = res;
+        console.log("Roles: ", this.rolesList);
+      },
+      error: (error) => {
+        this.toast.error('Unable to fetch roles', 'Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
+      }
+    });
+  }
 
   get f() {
     return this.usersForm.controls;
@@ -84,14 +109,12 @@ export class UsersForm {
   submitForm(): void {
 
     if (this.usersForm.invalid) {
-
       this.usersForm.markAllAsTouched();
-
-      this.toast.warning(
-        'Please correct the highlighted fields',
-        'Invalid Form'
-      );
-
+      this.toast.warning('Please correct the highlighted fields', 'Invalid Form', {
+        progressBar: true,
+        progressAnimation: 'decreasing',
+        positionClass: 'toast-bottom-center',
+      });
       return;
     }
 
@@ -100,54 +123,40 @@ export class UsersForm {
     }
 
     this.isSubmitting = true;
-
     const payload = {
-      name: this.f.name.value?.trim(),
-      username: this.f.username.value?.trim(),
-      email: this.f.email.value?.trim(),
-      password: this.f.password.value,
-      role: this.f.role.value,
+      name: this.f['name'].value?.trim(),
+      username: this.f['username'].value?.trim(),
+      email: this.f['email'].value?.trim(),
+      password: this.f['password'].value,
+      role: this.f['role'].value,
       activeFlag: 1
     };
 
     this.service.createUser(payload).subscribe({
-
       next: () => {
-
-        this.toast.success(
-          'User created successfully',
-          'Success'
-        );
+        this.toast.success('User created successfully', 'Success', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
 
         this.userCreated.emit();
-
         this.isSubmitting = false;
-
         this.closeTab.emit();
-
       },
-
       error: (error) => {
-
-        console.error('User creation failed:', error);
-
         this.isSubmitting = false;
-
-        this.toast.error(
-          error.error?.message || 'Unable to create user',
-          'Error'
-        );
-
+        this.toast.error(error.error?.message || 'Unable to create user', 'Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
       }
-
     });
-
   }
 
   cancelForm(): void {
-
     this.closeTab.emit();
-
   }
 
 }
