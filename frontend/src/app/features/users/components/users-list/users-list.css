@@ -31,6 +31,68 @@
   padding: 0 20px;
 }
 
+/* User action buttons container */
+.user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+/* Common action button styling */
+.user-actions .action-btn {
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Icon sizing */
+.user-actions .action-btn mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+/* View button */
+.user-actions .view-btn {
+  color: #2563eb;
+  background-color: #eff6ff;
+}
+
+.user-actions .view-btn:hover {
+  color: #ffffff;
+  background-color: #2563eb;
+}
+
+/* Edit button */
+.user-actions .edit-btn {
+  color: #d97706;
+  background-color: #fffbeb;
+}
+
+.user-actions .edit-btn:hover {
+  color: #ffffff;
+  background-color: #d97706;
+}
+
+/* Delete button */
+.user-actions .delete-btn {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.user-actions .delete-btn:hover {
+  color: #ffffff;
+  background-color: #dc2626;
+}
+
+/* Keyboard accessibility */
+.user-actions .action-btn:focus-visible {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
 @media (max-width: 600px) {
   .list-header {
     align-items: flex-start;

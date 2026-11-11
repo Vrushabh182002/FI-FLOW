@@ -5,6 +5,8 @@ import { UsersService } from '../../users.service';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../../core/auth/auth-services';
 import { UsersForm } from '../users-form/users-form';
+import { MatDialog } from '@angular/material/dialog';
+import { CustomDialog, ConfirmDialogModel } from '../../../../shared/components/custom-dialog/custom-dialog';
 
 @Component({
   selector: 'app-users-list',
@@ -16,17 +18,21 @@ import { UsersForm } from '../users-form/users-form';
 
 export class UsersList implements OnInit {
 
+  constructor(public dialog: MatDialog) { }
+
   private service = inject(UsersService);
   private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastrService);
   private authService = inject(AuthService);
 
   selectedIndex = 0;
+  selectedUser: any = null;
 
   rows: any[] = [];
   cols: any[] = [];
 
   addUser = false;
+  updateUser = false;
 
   ngOnInit(): void {
     this.setcols();
@@ -58,7 +64,7 @@ export class UsersList implements OnInit {
           this.addUser = true;
           this.selectedIndex = 1;
           this.cdr.markForCheck();
-        } 
+        }
         else {
           this.toast.error(
             'You do not have permission to add users',
@@ -78,6 +84,85 @@ export class UsersList implements OnInit {
   accessForm(): void {
     this.addUser = false;
     this.selectedIndex = 0;
+  }
+
+  viewUser(row: any) {
+
+  }
+
+  editUser(row: any) {
+    this.authService.checkAuth().subscribe({
+      next: (res: any) => {
+        const role = res.role?.[0]?.authority;
+        if (role === 'ADMIN') {
+          this.cdr.markForCheck();
+          this.updateUser = true;
+          this.selectedIndex = 1;
+          this.selectedUser = row;
+        }
+        else {
+          this.toast.error(
+            'You do not have permission to edit users',
+            'Unauthorized'
+          );
+        }
+      },
+      error: () => {
+        this.toast.error(
+          'Unable to verify your permissions',
+          'Authorization Error'
+        );
+      }
+    });
+  }
+
+  deleteUser(row: any) {
+    this.authService.checkAuth().subscribe({
+      next: (res: any) => {
+        const role = res.role?.[0]?.authority;
+        if (role === 'ADMIN') {
+          const dialogRef = this.dialog.open(CustomDialog, {
+            maxWidth: '500px',
+            data: new ConfirmDialogModel('Confirm Delete', 'Are you sure you want to delete this user?')
+          });
+
+          dialogRef.afterClosed().subscribe((res: any) => {
+            if (res) {
+              this.service.deleteUserById(row.id).subscribe({
+                next: () => {
+                  this.toast.success('User deleted successfully', '', {
+                    progressBar: true,
+                    progressAnimation: 'decreasing',
+                    positionClass: 'toast-bottom-center',
+                  });
+                  this.loadUsers();
+                },
+                error: (error) => {
+                  this.toast.error('Unable to delete user', 'Error', {
+                    progressBar: true,
+                    progressAnimation: 'decreasing',
+                    positionClass: 'toast-bottom-center',
+                  });
+                }
+              });
+            }
+          });
+        }
+        else {
+          this.toast.error(
+            'You do not have permission to delete users',
+            'Unauthorized'
+          );
+        }
+      },
+      error: () => {
+        this.toast.error(
+          'Unable to verify your permissions',
+          'Authorization Error'
+        );
+      }
+    });
+
   }
 
   setcols(): void {

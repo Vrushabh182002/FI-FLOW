@@ -12,12 +12,53 @@
       </button>
     </div>
 
-    <custom-grid [columns]="cols" [rows]="rows"> </custom-grid>
+    <ng-template #userActions let-user>
+      <div class="user-actions">
+        <!-- View -->
+        <button
+          mat-icon-button
+          class="action-btn view-btn"
+          matTooltip="View User"
+          (click)="viewUser(user); $event.stopPropagation()"
+        >
+          <mat-icon>visibility</mat-icon>
+        </button>
+
+        <!-- Edit -->
+        <button
+          mat-icon-button
+          class="action-btn edit-btn"
+          matTooltip="Edit User"
+          (click)="editUser(user); $event.stopPropagation()"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+
+        <!-- Delete -->
+        <button
+          mat-icon-button
+          class="action-btn delete-btn"
+          matTooltip="Delete User"
+          (click)="deleteUser(user); $event.stopPropagation()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </ng-template>
+
+    <custom-grid [columns]="cols" [rows]="rows" [actionsTemplate]="userActions"> </custom-grid>
   </mat-tab>
 
   @if (addUser) {
     <mat-tab label="Add User">
-      <app-users-form (closeTab)="accessForm()" (userCreated)="loadUsers()"> </app-users-form>
+      <app-users-form (closeTab)="accessForm()" (userCreated)="loadUsers()"></app-users-form>
+    </mat-tab>
+  }
+
+  @if(updateUser) {
+    <mat-tab label="Update User">
+      <app-users-form [userData]="selectedUser" (closeTab)="accessForm()"(userUpdated)="loadUsers()">
+      </app-users-form>
     </mat-tab>
   }
 </mat-tab-group>
