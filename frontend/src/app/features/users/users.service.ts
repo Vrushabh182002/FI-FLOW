@@ -39,7 +39,7 @@ export class UsersService {
   }
 
   updateUserById(id: string | number, data: any) {
-    return this.http.put(`/${id}`, data).pipe(
+    return this.http.post(`${this.prefix}/users/${id}`, data).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
         throw error;
@@ -48,7 +48,7 @@ export class UsersService {
   }
 
   deleteUserById(id: string | number) {
-    return this.http.delete(`/${id}`).pipe(
+    return this.http.post(`${this.prefix}/users/${id}/deactivate`, {}).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
         throw error;
