@@ -16,8 +16,10 @@ import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
 
 export class UsersForm {
   @Input() userData: any = null;
+  @Input() save: boolean = true;
   @Output() closeTab = new EventEmitter<void>();
   @Output() userCreated = new EventEmitter<void>();
+  @Output() userUpdated = new EventEmitter<void>();
 
   private service = inject(UsersService);
   private cmnService = inject(CommonService);
@@ -30,13 +32,18 @@ export class UsersForm {
   ngOnInit(): void {
     this.initiateForm();
     this.populateRoles();
-  }
-
-  ngOnChanges(changes: any): void {
-    if (changes.userData && changes.userData.currentValue) {
-      this.loadUserData(changes.userData.currentValue);
+    if (this.userData && !this.save) {
+      this.usersForm.controls['password'].clearValidators();
+      this.usersForm.controls['password'].updateValueAndValidity();
+      this.loadUserData(this.userData);
     }
   }
+
+  // ngOnChanges(changes: any): void {
+  //   if (changes.userData && changes.userData.currentValue) {
+  //     this.loadUserData(changes.userData.currentValue);
+  //   }
+  // }
 
   loadUserData(data: any) {
     if (data) {
@@ -84,9 +91,7 @@ export class UsersForm {
   populateRoles() {
     this.cmnService.getAllRoles(SHARED_CONSTANTS.lookUpTypes.roles).subscribe({
       next: (res: any) => {
-        console.log("Response: ", res);
         this.rolesList = res;
-        console.log("Roles: ", this.rolesList);
       },
       error: (error) => {
         this.toast.error('Unable to fetch roles', 'Error', {
@@ -132,27 +137,52 @@ export class UsersForm {
       activeFlag: 1
     };
 
-    this.service.createUser(payload).subscribe({
-      next: () => {
-        this.toast.success('User created successfully', 'Success', {
-          progressBar: true,
-          progressAnimation: 'decreasing',
-          positionClass: 'toast-bottom-center',
-        });
+    if (this.save) {
+      this.service.createUser(payload).subscribe({
+        next: () => {
+          this.toast.success('User created successfully', 'Success', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          });
 
-        this.userCreated.emit();
-        this.isSubmitting = false;
-        this.closeTab.emit();
-      },
-      error: (error) => {
-        this.isSubmitting = false;
-        this.toast.error(error.error?.message || 'Unable to create user', 'Error', {
-          progressBar: true,
-          progressAnimation: 'decreasing',
-          positionClass: 'toast-bottom-center',
-        });
-      }
-    });
+          this.userCreated.emit();
+          this.isSubmitting = false;
+          this.closeTab.emit();
+        },
+        error: (error) => {
+          this.isSubmitting = false;
+          this.toast.error(error.error?.message || 'Unable to create user', 'Error', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          });
+        }
+      });
+    }
+    else {
+      this.service.updateUserById(this.userData.id, payload).subscribe({
+        next: () => {
+          this.toast.success('User updated successfully', 'Success', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          });
+
+          this.userUpdated.emit();
+          this.isSubmitting = false;
+          this.closeTab.emit();
+        },
+        error: (error) => {
+          this.isSubmitting = false;
+          this.toast.error(error.error?.message || 'Unable to update user', 'Error', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          });
+        }
+      });
+    }
   }
 
   cancelForm(): void {

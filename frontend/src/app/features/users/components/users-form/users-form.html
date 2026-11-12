@@ -5,12 +5,12 @@
     <mat-card-header class="user-card-header">
       <div class="header-content">
         <div class="header-icon">
-          <mat-icon>person_add</mat-icon>
+          <mat-icon>{{ save ? 'person_add' : 'edit' }}</mat-icon>
         </div>
 
         <div>
-          <h2>Add New User</h2>
-          <p>Create a new user account</p>
+          <h2>{{ save ? 'Add New User' : 'Edit User' }}</h2>
+          <p>{{ save ? 'Create a new user account' : 'Update user account information' }}</p>
         </div>
       </div>
     </mat-card-header>
@@ -130,9 +130,11 @@
             <mat-label>User Role</mat-label>
 
             <mat-select formControlName="role">
-              <mat-option value="ADMIN"> Admin </mat-option>
-
-              <mat-option value="USER"> User </mat-option>
+              @for (role of rolesList; track role.lookupId) {
+                <mat-option [value]="role.lookupCode">
+                  {{ role.lookupName }}
+                </mat-option>
+              }
             </mat-select>
 
             @if (f['role'].hasError('required') && f['role'].touched) {
@@ -162,8 +164,8 @@
               Creating...
             } @else {
               <ng-container>
-                <mat-icon>person_add</mat-icon>
-                Create User
+                <mat-icon>{{ save ? 'person_add' : 'edit' }}</mat-icon>
+                {{ save ? 'Create User' : 'Update User' }}
               </ng-container>
             }
           </button>
