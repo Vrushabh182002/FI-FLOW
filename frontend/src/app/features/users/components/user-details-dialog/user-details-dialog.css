@@ -1,0 +1,167 @@
+.dialog-container {
+  width: 100%;
+  overflow: auto;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dialog-icon,
+.profile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.dialog-icon {
+  width: 45px;
+  height: 45px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #252b36;
+}
+
+.dialog-header p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #777;
+}
+
+.dialog-content {
+  padding: 24px;
+}
+
+.user-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 25px;
+}
+
+.profile-icon {
+  width: 65px;
+  height: 65px;
+}
+
+.profile-icon mat-icon {
+  font-size: 35px;
+  width: 35px;
+  height: 35px;
+}
+
+.user-profile h3 {
+  margin: 12px 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #252b36;
+}
+
+.role-badge {
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.details-section h3 {
+  margin: 0 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #252b36;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.detail-label {
+  font-size: 12px;
+  color: #888;
+}
+
+.detail-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #252b36;
+  overflow-wrap: anywhere;
+}
+
+.loading-container,
+.error-container {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.loading-container p,
+.error-container p {
+  color: #777;
+  font-size: 13px;
+}
+
+.error-container mat-icon {
+  color: #dc2626;
+  font-size: 35px;
+  width: 35px;
+  height: 35px;
+}
+
+.error-container h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px;
+}
+
+@media (max-width: 550px) {
+  .dialog-header,
+  .dialog-content {
+    padding: 16px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dialog-actions {
+    padding: 12px 16px;
+  }
+}

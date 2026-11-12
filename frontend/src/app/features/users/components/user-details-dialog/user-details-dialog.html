@@ -1,0 +1,104 @@
+<div class="dialog-container">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <div class="dialog-icon">
+        <mat-icon>account_circle</mat-icon>
+      </div>
+
+      <div>
+        <h2>User Details</h2>
+        <p>View registered user information</p>
+      </div>
+    </div>
+
+    <button mat-icon-button type="button" (click)="closeDialog()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading user details...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (hasError) {
+    <div class="error-container">
+      <mat-icon>error_outline</mat-icon>
+      <h3>Unable to load user</h3>
+      <p>Something went wrong while fetching user details.</p>
+
+      <button mat-raised-button color="primary" (click)="loadUserDetails()">Retry</button>
+    </div>
+  }
+
+  <!-- User Details -->
+  @else if (user) {
+    <div class="dialog-content">
+      <div class="user-profile">
+        <div class="profile-icon">
+          <mat-icon>person</mat-icon>
+        </div>
+
+        <h3>{{ user.name }}</h3>
+        <span class="role-badge">{{ user.role }}</span>
+      </div>
+
+      <div class="details-section">
+        <h3>Personal Information</h3>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Full Name</span>
+            <span class="detail-value">{{ user.name }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Email Address</span>
+            <span class="detail-value">{{ user.email }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Username</span>
+            <span class="detail-value">{{ user.username }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">User Role</span>
+            <span class="detail-value">{{ user.role }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">User ID</span>
+            <span class="detail-value">{{ user.id }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Account Status</span>
+            <span class="detail-value"> Active </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+  
+  <!-- Empty response -->
+  @else {
+    <div class="error-container">
+      <p>No user details found.</p>
+    </div>
+  }
+
+  <mat-divider></mat-divider>
+
+  <!-- Footer -->
+  <div class="dialog-actions">
+    <button mat-stroked-button color="primary" (click)="closeDialog()">Close</button>
+  </div>
+</div>
