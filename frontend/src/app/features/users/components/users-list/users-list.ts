@@ -7,6 +7,7 @@ import { AuthService } from '../../../../core/auth/auth-services';
 import { UsersForm } from '../users-form/users-form';
 import { MatDialog } from '@angular/material/dialog';
 import { CustomDialog, ConfirmDialogModel } from '../../../../shared/components/custom-dialog/custom-dialog';
+import { UserDetailsDialog } from '../user-details-dialog/user-details-dialog';
 
 @Component({
   selector: 'app-users-list',
@@ -95,7 +96,18 @@ export class UsersList implements OnInit {
     this.selectedIndex = 0;
   }
 
-  viewUser(row: any) {
+  viewUser(row: any): void {
+
+    this.dialog.open(UserDetailsDialog, {
+      width: '650px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      disableClose: true,
+      autoFocus: true,
+      data: {
+        id: row.id
+      }
+    });
 
   }
 
