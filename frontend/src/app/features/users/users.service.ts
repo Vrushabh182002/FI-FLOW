@@ -30,7 +30,7 @@ export class UsersService {
   }
 
   createUser(data: any) {
-    return this.http.post('', data).pipe(
+    return this.http.post(`${this.prefix}/api/auth/register`, data).pipe(
       map((res: any) => res?.data),
       catchError((error) => {
         throw error;
