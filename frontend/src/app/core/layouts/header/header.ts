@@ -24,6 +24,23 @@ export class Header {
   toggleSidebar(): void {
     this.menuClicked.emit();
   }
+  currentUser: string = '';
+
+  ngOnInit(): void {
+    this.service.checkAuth().subscribe({
+      next: (res: any) => {
+        this.currentUser = res?.username || 'Guest';
+      },
+      error: (error) => {
+        console.error(error);
+        this.toast.error('Unable to fetch user info', 'Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
+      }
+    });
+  }
 
   onLogout() {
     const dialogRef = this.dialog.open(CustomDialog, {
