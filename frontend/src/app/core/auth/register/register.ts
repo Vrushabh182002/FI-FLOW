@@ -3,6 +3,7 @@ import { SHARED_IMPORTS } from '../../../shared/constants/shared-imports';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../auth-services';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   imports: [...SHARED_IMPORTS],
@@ -15,6 +16,7 @@ export class Register implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private toast = inject(ToastrService);
 
   registerForm!: FormGroup;
 
@@ -45,6 +47,16 @@ export class Register implements OnInit {
   }
 
   onSubmit(): void {
+
+    this.toast.info('Registration functionality is currently disabled.', 'Info', {
+      timeOut: 3000,
+      progressBar: true,
+      progressAnimation: 'decreasing',
+      positionClass: 'toast-bottom-center',
+    });
+
+    return;
+
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
@@ -63,18 +75,19 @@ export class Register implements OnInit {
     this.isRegistering = true;
 
     // Replace this with your actual AuthService register method
-    this.authService.register(payload).subscribe({
-      next: (res: any) => {
-        this.isRegistering = false;
+    // this.authService.register(payload).subscribe({
+    //   next: (res: any) => {
 
-        console.log('Registration successful:', res);
+    //     this.isRegistering = false;
 
-        // Navigate after successful registration
-        this.router.navigateByUrl('/login');
-      },
-      error: (error: any) => {
-        this.isRegistering = false;
-      },
-    });
+    //     console.log('Registration successful:', res);
+
+    //     // Navigate after successful registration
+    //     // this.router.navigateByUrl('/login');
+    //   },
+    //   error: (error: any) => {
+    //     this.isRegistering = false;
+    //   },
+    // });
   }
 }
