@@ -23,14 +23,14 @@ export class AuthService {
   private prefix = environment.backendUrl;
   private authStatus$: Observable<AuthStatus> | null = null;
 
-  register(data: any) {
-    return this.http.post(`${this.prefix}/api/auth/register`, data).pipe(
-      map((response: any) => response.data),
-      catchError((error) => {
-        throw error;
-      }),
-    );
-  }
+  // register(data: any) {
+  //   return this.http.post(`${this.prefix}/api/auth/register`, data).pipe(
+  //     map((response: any) => response.data),
+  //     catchError((error) => {
+  //       throw error;
+  //     }),
+  //   );
+  // }
 
   checkUser(data: any) {
     return this.http.get(`${this.prefix}/api/auth/check-user/${data}`).pipe(
