@@ -15,8 +15,11 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSlider } from '@angular/material/slider';
 import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const SHARED_IMPORTS = [
+  NgSelectModule,
+  
   MatCard,
   MatCardModule,
 
