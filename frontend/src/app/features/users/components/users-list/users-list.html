@@ -57,7 +57,7 @@
 
   @if(updateUser) {
     <mat-tab label="Update User">
-      <app-users-form [userData]="selectedUser" (closeTab)="accessForm()"(userUpdated)="loadUsers()">
+      <app-users-form [save]="false" [userData]="selectedUser" (closeTab)="accessForm()"(userUpdated)="loadUsers()">
       </app-users-form>
     </mat-tab>
   }

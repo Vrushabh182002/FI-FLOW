@@ -51,7 +51,11 @@ export class UsersList implements OnInit {
       },
       error: (error) => {
         console.error(error);
-        this.toast.error('Unable to load users', 'Error');
+        this.toast.error('Unable to load users', 'Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        });
       }
     });
   }
@@ -60,7 +64,7 @@ export class UsersList implements OnInit {
     this.authService.checkAuth().subscribe({
       next: (res: any) => {
         const role = res.role?.[0]?.authority;
-        if (role === 'ADMIN') {
+        if (role === 'SUPERADMIN') {
           this.addUser = true;
           this.selectedIndex = 1;
           this.cdr.markForCheck();
@@ -68,7 +72,11 @@ export class UsersList implements OnInit {
         else {
           this.toast.error(
             'You do not have permission to add users',
-            'Unauthorized'
+            'Unauthorized', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
           );
         }
       },
@@ -83,6 +91,7 @@ export class UsersList implements OnInit {
 
   accessForm(): void {
     this.addUser = false;
+    this.updateUser = false;
     this.selectedIndex = 0;
   }
 
@@ -94,7 +103,7 @@ export class UsersList implements OnInit {
     this.authService.checkAuth().subscribe({
       next: (res: any) => {
         const role = res.role?.[0]?.authority;
-        if (role === 'ADMIN') {
+        if (role === 'SUPERADMIN') {
           this.cdr.markForCheck();
           this.updateUser = true;
           this.selectedIndex = 1;
@@ -103,14 +112,22 @@ export class UsersList implements OnInit {
         else {
           this.toast.error(
             'You do not have permission to edit users',
-            'Unauthorized'
+            'Unauthorized', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
           );
         }
       },
       error: () => {
         this.toast.error(
           'Unable to verify your permissions',
-          'Authorization Error'
+          'Authorization Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
         );
       }
     });
@@ -120,7 +137,7 @@ export class UsersList implements OnInit {
     this.authService.checkAuth().subscribe({
       next: (res: any) => {
         const role = res.role?.[0]?.authority;
-        if (role === 'ADMIN') {
+        if (role === 'SUPERADMIN') {
           const dialogRef = this.dialog.open(CustomDialog, {
             maxWidth: '500px',
             data: new ConfirmDialogModel('Confirm Delete', 'Are you sure you want to delete this user?')
@@ -151,14 +168,22 @@ export class UsersList implements OnInit {
         else {
           this.toast.error(
             'You do not have permission to delete users',
-            'Unauthorized'
+            'Unauthorized', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
           );
         }
       },
       error: () => {
         this.toast.error(
           'Unable to verify your permissions',
-          'Authorization Error'
+          'Authorization Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
         );
       }
     });
