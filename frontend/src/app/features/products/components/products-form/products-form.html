@@ -1,1 +1,397 @@
-<p>products-form works!</p>
+<!-- <app-product-image-upload #imageComponent (imagesUploaded)="onImagesUploaded($any($event))"></app-product-image-upload> -->
+
+<div class="container-fluid product-form-container">
+  <mat-card class="product-card">
+    <!-- Header -->
+    <mat-card-header class="product-card-header">
+      <div class="header-content">
+        <div class="header-icon">
+          <mat-icon>{{ save ? 'inventory_2' : 'edit' }}</mat-icon>
+        </div>
+        <div>
+          <h2>{{ save ? 'Add New Tile Product' : 'Edit Tile Product' }}</h2>
+          <p>
+            {{
+              save
+                ? 'Create a new tile listing with specifications and media'
+                : 'Update tile product information'
+            }}
+          </p>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content>
+      <form [formGroup]="productForm" (ngSubmit)="submitForm()" autocomplete="off">
+        <!-- Angular Material Tab Group -->
+        <mat-tab-group animationDuration="200ms" class="product-tabs">
+          <!-- TAB 1: Basic Information -->
+          <mat-tab label="Basic Information">
+            <div class="tab-tab-content" formGroupName="basicInfo">
+              <div class="section-title">
+                <mat-icon>info_outline</mat-icon>
+                <h3>General Identification</h3>
+              </div>
+
+              <div class="form-grid">
+                <!-- Name -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Product Name</mat-label>
+                  <input
+                    matInput
+                    type="text"
+                    formControlName="name"
+                    placeholder="e.g. Colossal Statuario Marble"
+                  />
+                  @if (
+                    basicInfo.get('name')?.hasError('required') && basicInfo.get('name')?.touched
+                  ) {
+                    <mat-error>Product name is required</mat-error>
+                  }
+                  @if (basicInfo.get('name')?.hasError('maxlength')) {
+                    <mat-error>Maximum 100 characters allowed</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Code / SKU -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Product Code</mat-label>
+                  <input
+                    matInput
+                    type="text"
+                    formControlName="code"
+                    placeholder="e.g. FLR-VT-STAT-60120"
+                  />
+                  @if (
+                    basicInfo.get('code')?.hasError('required') && basicInfo.get('code')?.touched
+                  ) {
+                    <mat-error>Product code is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Series -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Series</mat-label>
+                  <mat-select formControlName="series" (selectionChange)="onSeriesChange($event)">
+                    @for (serie of seriesList; track serie.lookupId) {
+                      <mat-option [value]="serie.lookupId">{{ serie.lookupName }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (
+                    basicInfo.get('series')?.hasError('required') &&
+                    basicInfo.get('series')?.touched
+                  ) {
+                    <mat-error>Series is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Category -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Category</mat-label>
+                  <mat-select formControlName="category">
+                    @for (category of categoryList; track category.lookupId) {
+                      <mat-option [value]="category.lookupId">{{ category.lookupName }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (
+                    basicInfo.get('category')?.hasError('required') &&
+                    basicInfo.get('category')?.touched
+                  ) {
+                    <mat-error>Category is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Status -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Status</mat-label>
+                  <mat-select formControlName="status">
+                    @for (status of statusList; track status.lookupId) {
+                      <mat-option [value]="status.lookupId">{{ status.lookupName }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (
+                    basicInfo.get('status')?.hasError('required') &&
+                    basicInfo.get('status')?.touched
+                  ) {
+                    <mat-error>Status is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Description -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Description</mat-label>
+                  <textarea
+                    matInput
+                    rows="3"
+                    formControlName="description"
+                    placeholder="Enter product overview and marketing highlights..."
+                  ></textarea>
+                  @if (
+                    basicInfo.get('description')?.hasError('required') &&
+                    basicInfo.get('description')?.touched
+                  ) {
+                    <mat-error>Description is required</mat-error>
+                  }
+                  @if (basicInfo.get('description')?.hasError('maxlength')) {
+                    <mat-error>Maximum 500 characters allowed</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- TAB 2: Product Images (Your Upload Component) -->
+          <mat-tab label="Product Images">
+            <div class="tab-tab-content">
+              <div class="section-title">
+                <mat-icon>photo_library</mat-icon>
+                <h3>Product Media & Gallery</h3>
+              </div>
+              <p style="color: #777; font-size: 13px; margin-top: -12px; margin-bottom: 20px">
+                Upload product photos, room renders, and set a primary showcase image.
+              </p>
+
+              <!-- Embedded Image Upload Component -->
+              <app-product-image-upload #imageUploadComponent></app-product-image-upload>
+            </div>
+          </mat-tab>
+
+          <!-- TAB 3: Technical Specifications -->
+          <mat-tab label="Specifications">
+            <div class="tab-tab-content" formGroupName="specifications">
+              <div class="section-title">
+                <mat-icon>tune</mat-icon>
+                <h3>Physical & Technical Attributes</h3>
+              </div>
+
+              <div class="form-grid">
+                <!-- Length -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Length (mm)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    formControlName="lengthMm"
+                    placeholder="e.g. 1200"
+                  />
+                  @if (
+                    specifications.get('lengthMm')?.hasError('required') &&
+                    specifications.get('lengthMm')?.touched
+                  ) {
+                    <mat-error>Length is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Width -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Width (mm)</mat-label>
+                  <input matInput type="number" formControlName="widthMm" placeholder="e.g. 600" />
+                  @if (
+                    specifications.get('widthMm')?.hasError('required') &&
+                    specifications.get('widthMm')?.touched
+                  ) {
+                    <mat-error>Width is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Thickness -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Thickness (mm)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    step="0.1"
+                    formControlName="thicknessMm"
+                    placeholder="e.g. 9.5"
+                  />
+                  @if (
+                    specifications.get('thicknessMm')?.hasError('required') &&
+                    specifications.get('thicknessMm')?.touched
+                  ) {
+                    <mat-error>Thickness is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Surface Finish -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Surface Finish</mat-label>
+                  <mat-select formControlName="surfaceFinish">
+                    @for (finish of surfaceFinishList; track finish.lookupId) {
+                      <mat-option [value]="finish.lookupId">{{ finish.lookupName }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (
+                    specifications.get('surfaceFinish')?.hasError('required') &&
+                    specifications.get('surfaceFinish')?.touched
+                  ) {
+                    <mat-error>Surface finish is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Material Type -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Material Body Type</mat-label>
+                  <mat-select formControlName="materialType">
+                    <mat-option value="PGVT">PGVT</mat-option>
+                    <mat-option value="GVT">GVT</mat-option>
+                    <mat-option value="DOUBLE_CHARGE">Double Charge</mat-option>
+                    <mat-option value="CERAMIC">Ceramic</mat-option>
+                  </mat-select>
+                  @if (
+                    specifications.get('materialType')?.hasError('required') &&
+                    specifications.get('materialType')?.touched
+                  ) {
+                    <mat-error>Material type is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Number of Faces -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Number of Faces (Random Prints)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    formControlName="numberOfFaces"
+                    placeholder="e.g. 4"
+                  />
+                  @if (
+                    specifications.get('numberOfFaces')?.hasError('required') &&
+                    specifications.get('numberOfFaces')?.touched
+                  ) {
+                    <mat-error>Number of faces is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Recommended Applications -->
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Recommended Applications</mat-label>
+                  <input
+                    matInput
+                    type="text"
+                    formControlName="recommendedApplications"
+                    placeholder="e.g. Living Room, Bathroom Walls, Commercial Lobby"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-tab>
+
+          <!-- TAB 4: Packaging & Logistics -->
+          <mat-tab label="Packaging & Logistics">
+            <div class="tab-tab-content" formGroupName="packaging">
+              <div class="section-title">
+                <mat-icon>inventory</mat-icon>
+                <h3>Box & Freight Details</h3>
+              </div>
+
+              <div class="form-grid">
+                <!-- Units Per Box -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Units Count Per Box</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    formControlName="unitsPerBox"
+                    placeholder="e.g. 2"
+                  />
+                  @if (
+                    packaging.get('unitsPerBox')?.hasError('required') &&
+                    packaging.get('unitsPerBox')?.touched
+                  ) {
+                    <mat-error>Units count is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Coverage Per Box (Sq. Ft.) -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Coverage Per Box (Sq. Ft.)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    step="0.01"
+                    formControlName="coveragePerBoxSqFt"
+                    placeholder="e.g. 15.50"
+                  />
+                  @if (
+                    packaging.get('coveragePerBoxSqFt')?.hasError('required') &&
+                    packaging.get('coveragePerBoxSqFt')?.touched
+                  ) {
+                    <mat-error>Coverage area is required</mat-error>
+                  }
+                </mat-form-field>
+
+                <!-- Coverage Per Box (Sq. Mtr.) -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Coverage Per Box (Sq. Mtr.)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    step="0.01"
+                    formControlName="coveragePerBoxSqMtr"
+                    placeholder="e.g. 1.44"
+                  />
+                </mat-form-field>
+
+                <!-- Weight Per Box -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Weight Per Box (Kg)</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    step="0.1"
+                    formControlName="weightPerBoxKg"
+                    placeholder="e.g. 28.5"
+                  />
+                </mat-form-field>
+
+                <!-- Unit of Measurement -->
+                <mat-form-field appearance="outline">
+                  <mat-label>Unit of Measurement (UOM)</mat-label>
+                  <mat-select formControlName="uom">
+                    <mat-option value="SQ_FT">Square Feet (Sq. Ft.)</mat-option>
+                    <mat-option value="SQ_MTR">Square Meters (Sq. Mtr.)</mat-option>
+                    <mat-option value="BOX">Box</mat-option>
+                  </mat-select>
+                  @if (
+                    packaging.get('uom')?.hasError('required') && packaging.get('uom')?.touched
+                  ) {
+                    <mat-error>UOM is required</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+
+        <mat-divider></mat-divider>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button
+            mat-raised-button
+            type="button"
+            color="secondary"
+            [disabled]="isSubmitting"
+            (click)="cancelForm()"
+          >
+            Cancel
+          </button>
+
+          <button mat-raised-button color="primary" type="submit" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <mat-spinner diameter="18"></mat-spinner>
+              {{ save ? 'Saving...' : 'Updating...' }}
+            } @else {
+              <ng-container>
+                <mat-icon>{{ save ? 'save' : 'update' }}</mat-icon>
+                {{ save ? 'Save Product' : 'Update Product' }}
+              </ng-container>
+            }
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

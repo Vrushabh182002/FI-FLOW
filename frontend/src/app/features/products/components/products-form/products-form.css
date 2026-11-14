@@ -1,0 +1,144 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.product-form-container {
+  padding: 20px 0;
+}
+
+.product-card {
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: white;
+  overflow: hidden;
+}
+
+.product-card-header {
+  padding: 24px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #eaf1ff;
+  color: #315eb8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.header-content h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 5px;
+  color: #252b36;
+}
+
+.header-content p {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+
+mat-card-content {
+  padding: 25px !important;
+}
+
+/* Material Tab Customization */
+.product-tabs .mat-mdc-tab-header {
+  border-bottom: 1px solid #e0e0e0;
+  /* margin-bottom: 10px; */
+}
+
+.tab-tab-content {
+  padding: 10px 0 20px 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 22px;
+}
+
+.section-title mat-icon {
+  color: #315eb8;
+}
+
+.section-title h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  color: #333;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.form-actions button {
+  min-width: 125px;
+  height: 42px;
+  border-radius: 6px;
+}
+
+.form-actions mat-spinner {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  mat-card-content {
+    padding: 16px !important;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
