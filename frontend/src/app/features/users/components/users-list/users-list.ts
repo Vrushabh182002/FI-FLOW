@@ -84,7 +84,11 @@ export class UsersList implements OnInit {
       error: () => {
         this.toast.error(
           'Unable to verify your permissions',
-          'Authorization Error'
+          'Authorization Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
         );
       }
     });
