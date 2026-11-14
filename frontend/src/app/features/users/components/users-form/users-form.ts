@@ -5,6 +5,8 @@ import { UsersService } from '../../users.service';
 import { ToastrService } from 'ngx-toastr';
 import { CommonService } from '../../../../shared/common.service';
 import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
+import { ConfirmDialogModel, CustomDialog } from '../../../../shared/components/custom-dialog/custom-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-users-form',
@@ -20,6 +22,8 @@ export class UsersForm {
   @Output() closeTab = new EventEmitter<void>();
   @Output() userCreated = new EventEmitter<void>();
   @Output() userUpdated = new EventEmitter<void>();
+
+  constructor(public dialog: MatDialog) { }
 
   private service = inject(UsersService);
   private cmnService = inject(CommonService);
@@ -89,7 +93,7 @@ export class UsersForm {
   }
 
   populateRoles() {
-    this.cmnService.getAllRoles(SHARED_CONSTANTS.lookUpTypes.roles).subscribe({
+    this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.roles).subscribe({
       next: (res: any) => {
         this.rolesList = res;
       },
@@ -138,47 +142,63 @@ export class UsersForm {
     };
 
     if (this.save) {
-      this.service.createUser(payload).subscribe({
-        next: () => {
-          this.toast.success('User created successfully', 'Success', {
-            progressBar: true,
-            progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center',
-          });
+      const dialogRef = this.dialog.open(CustomDialog, {
+        maxWidth: '500px',
+        data: new ConfirmDialogModel('Confirm Submit', 'Are you sure you want to submit?')
+      });
+      dialogRef.afterClosed().subscribe((res: any) => {
+        if (res) {
+          this.service.createUser(payload).subscribe({
+            next: () => {
+              this.toast.success('User created successfully', 'Success', {
+                progressBar: true,
+                progressAnimation: 'decreasing',
+                positionClass: 'toast-bottom-center',
+              });
 
-          this.userCreated.emit();
-          this.isSubmitting = false;
-          this.closeTab.emit();
-        },
-        error: (error) => {
-          this.isSubmitting = false;
-          this.toast.error(error.error?.message || 'Unable to create user', 'Error', {
-            progressBar: true,
-            progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center',
+              this.userCreated.emit();
+              this.isSubmitting = false;
+              this.closeTab.emit();
+            },
+            error: (error) => {
+              this.isSubmitting = false;
+              this.toast.error(error.error?.message || 'Unable to create user', 'Error', {
+                progressBar: true,
+                progressAnimation: 'decreasing',
+                positionClass: 'toast-bottom-center',
+              });
+            }
           });
         }
-      });
+      })
     }
     else {
-      this.service.updateUserById(this.userData.id, payload).subscribe({
-        next: () => {
-          this.toast.success('User updated successfully', 'Success', {
-            progressBar: true,
-            progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center',
-          });
+      const dialogRef = this.dialog.open(CustomDialog, {
+        maxWidth: '500px',
+        data: new ConfirmDialogModel('Confirm Update', 'Are you sure you want to update this user?')
+      });
+      dialogRef.afterClosed().subscribe((res: any) => {
+        if (res) {
+          this.service.updateUserById(this.userData.id, payload).subscribe({
+            next: () => {
+              this.toast.success('User updated successfully', 'Success', {
+                progressBar: true,
+                progressAnimation: 'decreasing',
+                positionClass: 'toast-bottom-center',
+              });
 
-          this.userUpdated.emit();
-          this.isSubmitting = false;
-          this.closeTab.emit();
-        },
-        error: (error) => {
-          this.isSubmitting = false;
-          this.toast.error(error.error?.message || 'Unable to update user', 'Error', {
-            progressBar: true,
-            progressAnimation: 'decreasing',
-            positionClass: 'toast-bottom-center',
+              this.userUpdated.emit();
+              this.isSubmitting = false;
+              this.closeTab.emit();
+            },
+            error: (error) => {
+              this.isSubmitting = false;
+              this.toast.error(error.error?.message || 'Unable to update user', 'Error', {
+                progressBar: true,
+                progressAnimation: 'decreasing',
+                positionClass: 'toast-bottom-center',
+              });
+            }
           });
         }
       });
