@@ -13,7 +13,7 @@ export class CommonService {
     private prefix = environment.backendUrl;
     private imageKitUrl = environment.imageKitUrl;
 
-    getAllRoles(id?: string | number) {
+    getDropdown(id?: string | number) {
         return this.http.get(`${this.prefix}/cmn-lookups/${id}`).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
