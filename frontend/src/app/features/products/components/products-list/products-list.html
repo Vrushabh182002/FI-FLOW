@@ -1,1 +1,64 @@
-<p>products-list works!</p>
+<mat-tab-group [(selectedIndex)]="selectedIndex">
+  <mat-tab label="Products List">
+    <div class="list-header">
+      <div>
+        <h2>Product Management</h2>
+        <p>Manage and monitor registered products.</p>
+      </div>
+
+      <button mat-raised-button color="primary" (click)="openProductForm()">
+        <mat-icon>add</mat-icon>
+        Add Product
+      </button>
+    </div>
+
+    <ng-template #productActions let-product>
+      <div class="product-actions">
+        <!-- View -->
+        <button
+          mat-icon-button
+          class="action-btn view-btn"
+          matTooltip="View Product"
+          (click)="viewProduct(product); $event.stopPropagation()"
+        >
+          <mat-icon>visibility</mat-icon>
+        </button>
+
+        <!-- Edit -->
+        <button
+          mat-icon-button
+          class="action-btn edit-btn"
+          matTooltip="Edit Product"
+          (click)="editProduct(product); $event.stopPropagation()"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+
+        <!-- Delete -->
+        <button
+          mat-icon-button
+          class="action-btn delete-btn"
+          matTooltip="Delete Product"
+          (click)="deleteProduct(product); $event.stopPropagation()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </ng-template>
+
+    <custom-grid [columns]="cols" [rows]="rows" [actionsTemplate]="productActions"> </custom-grid>
+  </mat-tab>
+
+  @if (addProduct) {
+    <mat-tab label="Add Product">
+      <app-products-form (closeTab)="accessForm()" (productCreated)="loadProducts()"></app-products-form>
+    </mat-tab>
+  }
+
+  <!-- @if(updateProduct) {
+    <mat-tab label="Update Product">
+      <app-products-form [save]="false" [productData]="selectedProduct" (closeTab)="accessForm()" (productUpdated)="loadProducts()">
+      </app-products-form>
+    </mat-tab>
+  } -->
+</mat-tab-group>

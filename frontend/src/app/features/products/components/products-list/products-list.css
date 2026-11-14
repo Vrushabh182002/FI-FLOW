@@ -1,0 +1,101 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 0;
+}
+
+.list-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: #252b36;
+}
+
+.list-header p {
+  font-size: 13px;
+  color: #777;
+  margin: 0;
+}
+
+.list-header button {
+  height: 42px;
+  border-radius: 6px;
+  padding: 0 20px;
+}
+
+/* Product action buttons container */
+.product-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 120px;
+}
+
+/* Common action button styling */
+.product-actions .action-btn {
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Icon sizing */
+.product-actions .action-btn mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+/* View button */
+.product-actions .view-btn {
+  color: #2563eb;
+  background-color: #eff6ff;
+}
+
+.product-actions .view-btn:hover {
+  color: #ffffff;
+  background-color: #2563eb;
+}
+
+/* Edit button */
+.product-actions .edit-btn {
+  color: #d97706;
+  background-color: #fffbeb;
+}
+
+.product-actions .edit-btn:hover {
+  color: #ffffff;
+  background-color: #d97706;
+}
+
+/* Delete button */
+.product-actions .delete-btn {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.product-actions .delete-btn:hover {
+  color: #ffffff;
+  background-color: #dc2626;
+}
+
+/* Keyboard accessibility */
+.product-actions .action-btn:focus-visible {
+  outline: 2px solid #64748b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .list-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
