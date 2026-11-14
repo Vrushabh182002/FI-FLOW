@@ -25,6 +25,13 @@ export const SHARED_CONSTANTS = {
 
   lookUpTypes: {
     roles: 100000,
+    status: 200000,
+    series: 200004,
+    subwaySeriesCategory: 200007, // Subway Series Selected Dropdown(ROME, BOAT,..)
+    subwayFinish: 200025, // Subway Series Finish Dropdown
+    regularSeriesCategory: 200028, // Regular Series Selected Dropdown
+    regularFinish: 200033, // Regular Series Finish Dropdown
+    uom: 200005, // In Boxes / In Pieces
   }
-  
+
 };
