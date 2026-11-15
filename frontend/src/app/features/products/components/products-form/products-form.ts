@@ -47,7 +47,7 @@ export class ProductsForm implements OnInit {
   surfaceFinishList: any[] = [];
   subwayFinishList: any[] = [];
   regularFinishList: any[] = [];
-  materialTypeList: any[] = [];
+  // materialTypeList: any[] = [];
 
   productForm: FormGroup = this.fb.group({
     basicInfo: this.fb.group({
@@ -63,7 +63,7 @@ export class ProductsForm implements OnInit {
       widthMm: [null, [Validators.required, Validators.min(1)]],
       thicknessMm: [null, Validators.required],
       surfaceFinish: [{ value: null, disabled: true }, Validators.required],
-      materialType: [null, Validators.required],
+      // materialType: [null, Validators.required],
       numberOfFaces: [null, [Validators.required, Validators.min(1)]],
       recommendedApplications: [null]
     }),

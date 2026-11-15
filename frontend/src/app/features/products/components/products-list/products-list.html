@@ -55,10 +55,10 @@
     </mat-tab>
   }
 
-  <!-- @if(updateProduct) {
+  @if(updateProduct) {
     <mat-tab label="Update Product">
       <app-products-form [save]="false" [productData]="selectedProduct" (closeTab)="accessForm()" (productUpdated)="loadProducts()">
       </app-products-form>
     </mat-tab>
-  } -->
+  }
 </mat-tab-group>

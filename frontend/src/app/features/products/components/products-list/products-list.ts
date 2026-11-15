@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ProductsService } from '../../products.service';
 import { AuthService } from '../../../../core/auth/auth-services';
 import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogModel, CustomDialog } from '../../../../shared/components/custom-dialog/custom-dialog';
 
 @Component({
   imports: [...SHARED_IMPORTS, ProductsForm, CustomGrid],
@@ -34,21 +35,21 @@ export class ProductsList implements OnInit {
   updateProduct = false;
 
   ngOnInit(): void {
+    this.setcols();
     this.loadProducts();
   }
 
   loadProducts(): void {
+
     this.service.getAllProducts().subscribe({
       next: (res: any) => {
         this.rows = res.map((row: any, index: number) => ({
           sno: index + 1,
           ...row
         }));
-
         this.cdr.markForCheck();
       },
       error: (error) => {
-        console.error(error);
         this.toast.error('Unable to load products', 'Error', {
           progressBar: true,
           progressAnimation: 'decreasing',
@@ -102,11 +103,122 @@ export class ProductsList implements OnInit {
   }
 
   editProduct(product: any): void {
-
+    this.authService.checkAuth().subscribe({
+      next: (res: any) => {
+        const role = res.role?.[0]?.authority;
+        if (role === 'SUPERADMIN') {
+          this.updateProduct = true;
+          this.selectedIndex = 1;
+          this.selectedProduct = product;
+          this.cdr.markForCheck();
+        }
+        else {
+          this.toast.error(
+            'You do not have permission to edit products',
+            'Unauthorized', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
+          );
+        }
+      },
+      error: () => {
+        this.toast.error(
+          'Unable to verify your permissions',
+          'Authorization Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
+        );
+      }
+    });
   }
 
   deleteProduct(product: any): void {
+    this.authService.checkAuth().subscribe({
+      next: (res: any) => {
+        const role = res.role?.[0]?.authority;
+        if (role === 'SUPERADMIN') {
+          const dialogRef = this.dialog.open(CustomDialog, {
+            maxWidth: '500px',
+            data: new ConfirmDialogModel('Confirm Delete', 'Are you sure you want to delete this product?')
+          });
 
+          dialogRef.afterClosed().subscribe((res: any) => {
+            if (res) {
+              this.service.deleteProductById(product.id).subscribe({
+                next: () => {
+                  this.toast.success('Product deleted successfully', '', {
+                    progressBar: true,
+                    progressAnimation: 'decreasing',
+                    positionClass: 'toast-bottom-center',
+                  });
+                  this.loadProducts();
+                },
+                error: (error) => {
+                  this.toast.error('Unable to delete product', 'Error', {
+                    progressBar: true,
+                    progressAnimation: 'decreasing',
+                    positionClass: 'toast-bottom-center',
+                  });
+                }
+              });
+            }
+          });
+        }
+        else {
+          this.toast.error(
+            'You do not have permission to delete products',
+            'Unauthorized', {
+            progressBar: true,
+            progressAnimation: 'decreasing',
+            positionClass: 'toast-bottom-center',
+          }
+          );
+        }
+      },
+      error: () => {
+        this.toast.error(
+          'Unable to verify your permissions',
+          'Authorization Error', {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
+        );
+      }
+    });
   }
+
+  setcols(): void {
+    this.cols = [
+      {
+        field: 'sno',
+        header: 'S.No',
+        width: '60px',
+        sortable: false,
+        filter: false
+      },
+      {
+        field: 'name',
+        header: 'Name',
+        width: '180px',
+        sortable: true,
+        filterable: true,
+        filterType: 'text'
+      },
+      {
+        field: 'price',
+        header: 'Price',
+        width: '150px',
+        sortable: true,
+        filterable: true,
+        filterType: 'text'
+      }
+    ];
+  }
+
 
 }

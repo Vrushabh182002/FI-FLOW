@@ -20,13 +20,13 @@ export class ProductsService {
         );
     }
 
-    getProductById(productId: string) {
+    getProductById(productId: string | number) {
         return this.http.get(`${this.prefix}/products/${productId}`).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
             }),
-        );  
+        );
     }
 
     createProduct(productData: any) {
@@ -47,5 +47,12 @@ export class ProductsService {
         );
     }
 
-    
+    deleteProductById(productId: string | number) {
+        return this.http.post(`${this.prefix}/products/${productId}/deactivate`, {}).pipe(
+            map((res: any) => res?.data),
+            catchError((error) => {
+                throw error;
+            }),
+        )
+    }
 }
