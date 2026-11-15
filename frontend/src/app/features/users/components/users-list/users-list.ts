@@ -246,7 +246,7 @@ export class UsersList implements OnInit {
         sortable: true,
         filterable: true,
         filterType: 'select',
-        filterOptions: ['ADMIN', 'USER']
+        filterOptions: ['SUPERADMIN','ADMIN', 'USER']
       }
     ];
   }
