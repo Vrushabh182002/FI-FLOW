@@ -1,4 +1,5 @@
 package com.example.backend.models.products;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,97 +10,87 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "products", uniqueConstraints = {@UniqueConstraint(name = "uk_products_code",columnNames = "code")})
+@Table(name = "products")
 @Getter
 @Setter
 @NoArgsConstructor
 public class Product {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "product_seq")
+        @SequenceGenerator(name = "product_seq", sequenceName = "products_sequence", allocationSize = 1, initialValue = 200000)
+        private Integer id;
 
-    // Basic information
+        @Column(name="activeFlag")
+        private Integer activeFlag = 1;
 
-    @Column(nullable = false, length = 200)
-    private String name;
+        // Basic information
 
-    @Column(nullable = false, length = 50)
-    private String code;
+        @Column(nullable = false, length = 200)
+        private String name;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
+        @Column(nullable = false, length = 50)
+        private String code;
 
-    // Product classification
+        @Column(columnDefinition = "TEXT")
+        private String description;
 
-    @Column(name = "category_id", nullable = false)
-    private Integer category;
+        // Product classification
 
-    @Column(name = "series_id", nullable = false)
-    private Integer series;
+        @Column(name = "category_id", nullable = false)
+        private Integer category;
 
-    @Column(name = "status_id", nullable = false)
-    private Integer status;
+        @Column(name = "series_id", nullable = false)
+        private Integer series;
 
-    // Specifications
+        @Column(name = "status_id", nullable = false)
+        private Integer status;
 
-    @Column(name = "length_mm", nullable = false)
-    private Integer lengthMm;
+        // Specifications
 
-    @Column(name = "width_mm", nullable = false)
-    private Integer widthMm;
+        @Column(name = "length_mm", nullable = false)
+        private Integer lengthMm;
 
-    @Column(name = "thickness_mm", nullable = false)
-    private Integer thicknessMm;
+        @Column(name = "width_mm", nullable = false)
+        private Integer widthMm;
 
-    @Column(name = "surface_finish", nullable = false)
-    private Integer surfaceFinish;
+        @Column(name = "thickness_mm", nullable = false, precision = 6, scale = 2)
+        private BigDecimal thicknessMm;
 
-    @Column(name = "number_of_faces", nullable = false)
-    private Integer numberOfFaces;
+        @Column(name = "surface_finish", nullable = false)
+        private Integer surfaceFinish;
 
-    @Column(name = "recommended_applications", columnDefinition = "TEXT")
-    private String recommendedApplications;
+        @Column(name = "number_of_faces", nullable = false)
+        private Integer numberOfFaces;
 
-    // Packaging
+        @Column(name = "recommended_applications", columnDefinition = "TEXT")
+        private String recommendedApplications;
 
-    @Column(name = "units_per_box", nullable = false)
-    private Integer unitsPerBox;
+        // Packaging
 
-    @Column(
-            name = "coverage_per_box_sq_ft",
-            nullable = false,
-            precision = 12,
-            scale = 3
-    )
-    private BigDecimal coveragePerBoxSqFt;
+        @Column(name = "units_per_box", nullable = false)
+        private Integer unitsPerBox;
 
-    @Column(
-            name = "weight_per_box_kg",
-            nullable = false,
-            precision = 12,
-            scale = 3
-    )
-    private BigDecimal weightPerBoxKg;
+        @Column(name = "coverage_per_box_sq_ft", nullable = false, precision = 12, scale = 3)
+        private BigDecimal coveragePerBoxSqFt;
 
-    // Product images
+        @Column(name = "weight_per_box_kg", nullable = false, precision = 12, scale = 3)
+        private BigDecimal weightPerBoxKg;
 
-    @OneToMany(
-            mappedBy = "product",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    @OrderBy("displayOrder ASC")
-    private List<ProductImage> images = new ArrayList<>();
+        // Product images
 
-    // Relationship Helper Methods (keeps bidirectional state in sync)
-    public void addImage(ProductImage image) {
-        images.add(image);
-        image.setProduct(this);
-    }
+        @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+        @OrderBy("displayOrder ASC")
+        private List<ProductImage> images = new ArrayList<>();
 
-    public void removeImage(ProductImage image) {
-        images.remove(image);
-        image.setProduct(null);
-    }
+        // Relationship Helper Methods (keeps bidirectional state in sync)
+        public void addImage(ProductImage image) {
+                images.add(image);
+                image.setProduct(this);
+        }
+
+        public void removeImage(ProductImage image) {
+                images.remove(image);
+                image.setProduct(null);
+        }
 }

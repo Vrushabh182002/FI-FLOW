@@ -17,7 +17,7 @@ public class ProductImage {
   private Integer id;
 
   // ImageKit information
-  @Column(name = "imagekit_file_id",nullable = false,unique = true,length = 255)
+  @Column(name = "imagekit_file_id",nullable = false,length = 255)
   private String fileId;
 
   @Column(name = "image_url", nullable = false, columnDefinition = "TEXT")
