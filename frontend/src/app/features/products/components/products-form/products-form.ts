@@ -61,26 +61,21 @@ export class ProductsForm implements OnInit {
     specifications: this.fb.group({
       lengthMm: [null, [Validators.required, Validators.min(1)]],
       widthMm: [null, [Validators.required, Validators.min(1)]],
-      thicknessMm: [null, Validators.required],
+      thicknessMm: [null, [Validators.required, Validators.min(0.1)]],
       surfaceFinish: [{ value: null, disabled: true }, Validators.required],
       // materialType: [null, Validators.required],
       numberOfFaces: [null, [Validators.required, Validators.min(1)]],
       recommendedApplications: [null]
     }),
     packaging: this.fb.group({
-      unitsPerBox: [0, [Validators.required, Validators.min(1)]],
+      unitsPerBox: [null, [Validators.required, Validators.min(1)]],
       coveragePerBoxSqFt: [null, [Validators.required, Validators.min(0.1)]],
-      weightPerBoxKg: [null],
-      uom: [{ value: 'BOX', disabled: true }, Validators.required],
+      weightPerBoxKg: [null, [Validators.required, Validators.min(0.1)]],
     })
   });
 
   ngOnInit(): void {
     this.loadDropdowns();
-
-    if (this.productData && !this.save) {
-      this.loadProductData(this.productData);
-    }
   }
 
   loadDropdowns(): void {
@@ -99,6 +94,10 @@ export class ProductsForm implements OnInit {
         this.regularFinishList = res.regularFinishes;
         this.seriesList = res.series;
         this.statusList = res.status;
+
+        if (this.productData && !this.save) {
+          this.loadProductData(this.productData);
+        }
       },
       error: (error) => {
         this.toast.error('Unable to fetch form dropdowns', 'Error', {
@@ -187,9 +186,18 @@ export class ProductsForm implements OnInit {
       return;
     }
 
-    const formValues = this.productForm.value;
+    const formValues = this.productForm.getRawValue();
     const primaryImage = this.imageUploadComponent?.getPrimaryImage();
     const allUploadedImages = this.imageUploadComponent?.getUploadedImageData() || [];
+
+    if (allUploadedImages.length === 0 || !primaryImage) {
+      this.toast.warning('Please upload at least one product image and select a primary image.', 'Images Required', {
+        progressBar: true,
+        progressAnimation: 'decreasing',
+        positionClass: 'toast-bottom-center',
+      });
+      return;
+    }
 
     const finalPayload = {
       ...formValues,
