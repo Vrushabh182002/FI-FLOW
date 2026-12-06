@@ -18,4 +18,10 @@ public interface ProductImageRepository extends JpaRepository<ProductImage, Inte
 
     // Check whether an ImageKit file ID is already associated with a product
     boolean existsByFileId(String fileId);
+
+    // Check if fileId is already used by another ACTIVE product
+    boolean existsByFileIdAndProductActiveFlag(String fileId, Integer active);
+
+    // Check if fileId is used by a DIFFERENT active product during update
+    boolean existsByFileIdAndProductActiveFlagAndProductIdNot(String fileId, Integer active, Integer productId);
 }
