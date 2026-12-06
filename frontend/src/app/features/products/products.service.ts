@@ -12,7 +12,7 @@ export class ProductsService {
     private prefix = environment.backendUrl;
 
     getAllProducts() {
-        return this.http.get(`${this.prefix}/products/all-products`).pipe(
+        return this.http.get(`${this.prefix}/api/products/all-products`).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
@@ -30,7 +30,7 @@ export class ProductsService {
     }
 
     createProduct(productData: any) {
-        return this.http.post(`${this.prefix}/products/create-product`, productData).pipe(
+        return this.http.post(`${this.prefix}/api/products/create-product`, productData).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
