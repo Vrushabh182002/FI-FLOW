@@ -206,7 +206,15 @@ export class UsersForm {
   }
 
   cancelForm(): void {
-    this.closeTab.emit();
+    const dialogRef = this.dialog.open(CustomDialog, {
+      maxWidth: '500px',
+      data: new ConfirmDialogModel('Confirm Cancel?', 'Are you sure you want to cancel?')
+    });
+    dialogRef.afterClosed().subscribe((res: any) => {
+      if (res) {
+        this.closeTab.emit();
+      }
+    });
   }
 
 }
