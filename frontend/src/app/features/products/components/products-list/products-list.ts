@@ -7,6 +7,9 @@ import { ProductsService } from '../../products.service';
 import { AuthService } from '../../../../core/auth/auth-services';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogModel, CustomDialog } from '../../../../shared/components/custom-dialog/custom-dialog';
+import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
+import { CommonService } from '../../../../shared/common.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   imports: [...SHARED_IMPORTS, ProductsForm, CustomGrid],
@@ -24,6 +27,7 @@ export class ProductsList implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastrService);
   private authService = inject(AuthService);
+  private cmnService = inject(CommonService);
 
   selectedIndex = 0;
   selectedProduct: any = null;
@@ -35,17 +39,29 @@ export class ProductsList implements OnInit {
   updateProduct = false;
 
   ngOnInit(): void {
-    this.setcols();
+    // this.setCols();
     this.loadProducts();
+
   }
 
-  loadProducts(): void {
-
-    this.service.getAllProducts().subscribe({
-      next: (res: any) => {
-        this.rows = res.map((row: any, index: number) => ({
+  loadProducts() {
+    forkJoin({
+      cols: this.cmnService.getColumnsByTableId(SHARED_CONSTANTS.tableId.listProducts),
+      rows: this.service.getAllProducts()
+    }).subscribe({
+      next: (res) => {
+        this.cols = res.cols.lstOfColumns;
+        this.rows = res.rows.map((row: any, index: number) => ({
           sno: index + 1,
-          ...row
+          ...row,
+          image: row.media.primaryImageUrl,
+          code: row.code ?? row.basicInfo?.code ?? '-',
+          name: row.name ?? row.basicInfo?.name ?? '-',
+          dimensions: row.specifications
+            ? `${row.specifications.lengthMm} × ${row.specifications.widthMm} mm`
+            : '-',
+          unitsPerBox: row.packaging?.unitsPerBox ?? '-',
+          coveragePerBoxSqFt: row.packaging?.coveragePerBoxSqFt ?? '-',
         }));
         this.cdr.markForCheck();
       },
@@ -192,33 +208,64 @@ export class ProductsList implements OnInit {
     });
   }
 
-  setcols(): void {
-    this.cols = [
-      {
-        field: 'sno',
-        header: 'S.No',
-        width: '60px',
-        sortable: false,
-        filter: false
-      },
-      {
-        field: 'name',
-        header: 'Name',
-        width: '180px',
-        sortable: true,
-        filterable: true,
-        filterType: 'text'
-      },
-      {
-        field: 'price',
-        header: 'Price',
-        width: '150px',
-        sortable: true,
-        filterable: true,
-        filterType: 'text'
-      }
-    ];
-  }
-
+  // setCols(): void {
+  //   this.cols = [
+  //     {
+  //       field: 'sno',
+  //       header: 'S.No',
+  //       width: '50px',
+  //       sortable: false,
+  //       filter: false
+  //     },
+  //     {
+  //       field: 'code',
+  //       header: 'Code',
+  //       width: '100px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       type: 'image',
+  //       field: 'image',
+  //       header: 'Image',
+  //       width: '120px',
+  //       sortable: false,
+  //       filter: false
+  //     },
+  //     {
+  //       field: 'name',
+  //       header: 'Name',
+  //       width: '150px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'dimensions',
+  //       header: 'Size (L × W)',
+  //       width: '150px',
+  //       sortable: false,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'unitsPerBox',
+  //       header: 'Units / Box',
+  //       width: '50px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'coveragePerBoxSqFt',
+  //       header: 'Coverage (Sq. Ft.)',
+  //       width: '50px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     }
+  //   ];
+  // }
 
 }
