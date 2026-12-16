@@ -8,6 +8,9 @@ import { UsersForm } from '../users-form/users-form';
 import { MatDialog } from '@angular/material/dialog';
 import { CustomDialog, ConfirmDialogModel } from '../../../../shared/components/custom-dialog/custom-dialog';
 import { UserDetailsDialog } from '../user-details-dialog/user-details-dialog';
+import { CommonService } from '../../../../shared/common.service';
+import { forkJoin } from 'rxjs';
+import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
 
 @Component({
   selector: 'app-users-list',
@@ -25,6 +28,7 @@ export class UsersList implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastrService);
   private authService = inject(AuthService);
+  private cmnService = inject(CommonService);
 
   selectedIndex = 0;
   selectedUser: any = null;
@@ -36,18 +40,21 @@ export class UsersList implements OnInit {
   updateUser = false;
 
   ngOnInit(): void {
-    this.setcols();
+    // this.setcols();
     this.loadUsers();
   }
 
   loadUsers(): void {
-    this.service.getAllUsers().subscribe({
-      next: (res: any) => {
-        this.rows = res.map((row: any, index: number) => ({
+    forkJoin({
+      cols: this.cmnService.getColumnsByTableId(SHARED_CONSTANTS.tableId.listUsers),
+      rows: this.service.getAllUsers()
+    }).subscribe({
+      next: (res) => {
+        this.cols = res.cols.lstOfColumns;
+        this.rows = res.rows.map((row: any, index: number) => ({
           sno: index + 1,
           ...row
         }));
-
         this.cdr.markForCheck();
       },
       error: (error) => {
@@ -206,48 +213,48 @@ export class UsersList implements OnInit {
 
   }
 
-  setcols(): void {
-    this.cols = [
-      {
-        field: 'sno',
-        header: 'S.No',
-        width: '60px',
-        sortable: false,
-        filter: false
-      },
-      {
-        field: 'name',
-        header: 'Name',
-        width: '180px',
-        sortable: true,
-        filterable: true,
-        filterType: 'text'
-      },
-      {
-        field: 'email',
-        header: 'Email',
-        width: '220px',
-        sortable: true,
-        filterable: true,
-        filterType: 'text'
-      },
-      {
-        field: 'username',
-        header: 'Username',
-        width: '150px',
-        sortable: true,
-        filterable: true,
-        filterType: 'text'
-      },
-      {
-        field: 'role',
-        header: 'Role',
-        width: '150px',
-        sortable: true,
-        filterable: true,
-        filterType: 'select',
-        filterOptions: ['SUPERADMIN','ADMIN', 'USER']
-      }
-    ];
-  }
+  // setcols(): void {
+  //   this.cols = [
+  //     {
+  //       field: 'sno',
+  //       header: 'S.No',
+  //       width: '60px',
+  //       sortable: false,
+  //       filter: false
+  //     },
+  //     {
+  //       field: 'name',
+  //       header: 'Name',
+  //       width: '180px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'email',
+  //       header: 'Email',
+  //       width: '220px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'username',
+  //       header: 'Username',
+  //       width: '150px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'text'
+  //     },
+  //     {
+  //       field: 'role',
+  //       header: 'Role',
+  //       width: '150px',
+  //       sortable: true,
+  //       filterable: true,
+  //       filterType: 'select',
+  //       filterOptions: ['SUPERADMIN', 'ADMIN', 'USER']
+  //     }
+  //   ];
+  // }
 }
