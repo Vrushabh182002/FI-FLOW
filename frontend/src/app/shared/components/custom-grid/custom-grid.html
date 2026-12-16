@@ -222,7 +222,22 @@
                 @for (column of columns; track column.field) {
                   @if (!column.hidden) {
                     <td>
-                      @if (column.template) {
+                      @if (column.type === 'image') {
+                        @if (getImageSrc(row, column)) {
+                          <img
+                            class="grid-cell-image clickable"
+                            [src]="getImageSrc(row, column)"
+                            [alt]="getImageAlt(row, column)"
+                            width="100"
+                            height="100"
+                            loading="lazy"
+                            (click)="openImagePreview($event, row, column)"
+                            (error)="onImageError($event, row, column)"
+                          />
+                        } @else {
+                          <span class="no-image">—</span>
+                        }
+                      } @else if (column.template) {
                         <ng-container
                           *ngTemplateOutlet="
                             column.template;
@@ -233,7 +248,7 @@
                         >
                         </ng-container>
                       } @else {
-                        {{ row[column.field] }}
+                        {{ getFieldValue(row, column.field) }}
                       }
                     </td>
                   }
@@ -333,3 +348,35 @@
     }
   </mat-card-content>
 </mat-card>
+
+@if (previewImage) {
+  <div class="image-lightbox-backdrop" (click)="closeImagePreview()">
+    <div
+      class="image-lightbox-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="previewImage.alt"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        type="button"
+        class="image-lightbox-close"
+        aria-label="Close image preview"
+        (click)="closeImagePreview()"
+      >
+        ✕
+      </button>
+
+      <img
+        class="image-lightbox-img"
+        [src]="previewImage.src"
+        [alt]="previewImage.alt"
+        (error)="onPreviewImageError()"
+      />
+
+      @if (previewImage.caption) {
+        <div class="image-lightbox-caption">{{ previewImage.caption }}</div>
+      }
+    </div>
+  </div>
+}

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, SimpleChanges } from '@angular/core';
 import { SHARED_IMPORTS } from '../../constants/shared-imports';
 import { GridColumn, GridFilterType } from './custom-grid.interface';
 
@@ -37,12 +37,111 @@ export class CustomGrid {
   activeFilterColumn = "";
   filters: Record<string, any> = {};
   filterDraft: Record<string, any> = {};
+  previewImage: { src: string; alt: string; caption?: string } | null = null;
+  private brokenImages = new Set<string>();
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['rows']) {
+      this.brokenImages.clear();
+    }
     this.refresh();
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
+
+  // Field & Image Helpers
+  getFieldValue(row: any, field: string): any {
+    if (!row || !field) {
+      return undefined;
+    }
+
+    if (field in row) {
+      return row[field];
+    }
+
+    return field.split('.').reduce((acc, part) => (acc !== null && acc !== undefined ? acc[part] : undefined), row);
+  }
+
+  getImageSrc(row: any, column: GridColumn): string {
+    const key = this.getImageKey(row, column);
+    const primary = this.getFieldValue(row, column.field);
+    const fallback = column.imageFallback;
+
+    if (primary && !this.brokenImages.has(key)) {
+      return String(primary);
+    }
+
+    if (fallback && !this.brokenImages.has(`${key}::fallback`)) {
+      return String(fallback);
+    }
+
+    return '';
+  }
+
+  getImageAlt(row: any, column: GridColumn): string {
+    if (!column.imageAltField) {
+      return column.header;
+    }
+
+    const altValue = this.getFieldValue(row, column.imageAltField);
+    return altValue !== undefined && altValue !== null && altValue !== ''
+      ? String(altValue)
+      : column.header;
+  }
+
+  onImageError(event: Event, row: any, column: GridColumn): void {
+    const img = event.target as HTMLImageElement | null;
+    const key = this.getImageKey(row, column);
+    const currentSrc = img?.getAttribute('src') || '';
+    const fallback = column.imageFallback || '';
+
+    if (fallback && currentSrc !== fallback && !this.brokenImages.has(`${key}::fallback`)) {
+      this.brokenImages.add(key);
+      if (img) {
+        img.src = fallback;
+      }
+      return;
+    }
+
+    this.brokenImages.add(key);
+    if (fallback) {
+      this.brokenImages.add(`${key}::fallback`);
+    }
+  }
+
+  openImagePreview(event: Event, row: any, column: GridColumn): void {
+    event.stopPropagation();
+
+    const src = this.getImageSrc(row, column);
+    if (!src) {
+      return;
+    }
+
+    const alt = this.getImageAlt(row, column);
+    const caption = column.imageAltField ? this.getFieldValue(row, column.imageAltField) : undefined;
+
+    this.previewImage = { src, alt, caption };
+  }
+
+  closeImagePreview(): void {
+    this.previewImage = null;
+  }
+
+  onPreviewImageError(): void {
+    this.closeImagePreview();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.previewImage) {
+      this.closeImagePreview();
+    }
+  }
+
+  private getImageKey(row: any, column: GridColumn): string {
+    const rowId = row?.id ?? this.rows.indexOf(row);
+    return `${rowId}::${column.field}`;
+  }
 
   // =========================================================
   // Data
@@ -219,7 +318,7 @@ export class CustomGrid {
 
     let result = [...this.rows];
 
-    
+
     // -------------------------------------------------------
     // Global search
     // -------------------------------------------------------
@@ -254,6 +353,10 @@ export class CustomGrid {
           this.getFilterType(column),
         ),
       );
+    }
+
+    if (this.sortField) {
+      result = this.sortRows(result, this.sortField, this.sortDirection);
     }
 
     this.filteredRows = result;
@@ -380,9 +483,22 @@ export class CustomGrid {
       this.sortDirection = "asc";
     }
 
-    this.filteredRows = [...this.filteredRows].sort((a, b) => {
-      const x = a[column.field];
-      const y = b[column.field];
+    this.filteredRows = this.sortRows(this.filteredRows, this.sortField, this.sortDirection);
+
+    this.page = 1;
+
+    this.sortChange.emit({
+      field: column.field,
+      direction: this.sortDirection,
+    });
+
+    this.paginate();
+  }
+
+  private sortRows(rows: any[], field: string, direction: 'asc' | 'desc'): any[] {
+    return [...rows].sort((a, b) => {
+      const x = this.getFieldValue(a, field);
+      const y = this.getFieldValue(b, field);
 
       if (x === null || x === undefined) {
         return 1;
@@ -393,24 +509,15 @@ export class CustomGrid {
       }
 
       if (x < y) {
-        return this.sortDirection === "asc" ? -1 : 1;
+        return direction === 'asc' ? -1 : 1;
       }
 
       if (x > y) {
-        return this.sortDirection === "asc" ? 1 : -1;
+        return direction === 'asc' ? 1 : -1;
       }
 
       return 0;
     });
-
-    this.page = 1;
-
-    this.sortChange.emit({
-      field: column.field,
-      direction: this.sortDirection,
-    });
-
-    this.paginate();
   }
 
   // =========================================================
