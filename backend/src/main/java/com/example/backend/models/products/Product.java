@@ -21,7 +21,7 @@ public class Product {
         @SequenceGenerator(name = "product_seq", sequenceName = "products_sequence", allocationSize = 1, initialValue = 200000)
         private Integer id;
 
-        @Column(name="activeFlag")
+        @Column(name="active_flag")
         private Integer activeFlag = 1;
 
         // Basic information
