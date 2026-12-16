@@ -32,6 +32,13 @@ export const SHARED_CONSTANTS = {
     regularSeriesCategory: 200028, // Regular Series Selected Dropdown
     regularFinish: 200033, // Regular Series Finish Dropdown
     uom: 200005, // In Boxes / In Pieces
+  },
+
+  tableId:{
+    listProducts: 200000,
+    addProducts: 200001,
+    listUsers: 100000,
+    addUsers: 100001,
   }
 
 };
