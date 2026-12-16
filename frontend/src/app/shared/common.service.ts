@@ -26,4 +26,12 @@ export class CommonService {
         return this.http.get<ImageKitAuthResponse>(`${this.prefix}${this.imageKitUrl}/auth`);
     }
 
+    getColumnsByTableId(id: string | number): Observable<any> {
+        return this.http.get(`${this.prefix}/cmn-table-column-configs/${id}`).pipe(
+            map((res: any) => res?.data),
+            catchError((error) => {
+                throw error;
+            }),
+        );
+    }
 }
