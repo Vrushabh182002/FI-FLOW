@@ -1,5 +1,4 @@
 package com.example.backend.DTOs.cmn;
-import com.example.backend.models.auth.Role;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
