@@ -61,4 +61,15 @@
       </app-products-form>
     </mat-tab>
   }
+
+  @if (viewProductDetails && selectedProduct) {
+    <mat-tab label="Product Details">
+      <app-product-details-page
+        [productData]="selectedProduct"
+        (closeTab)="accessForm()"
+        (editProduct)="viewProductDetails = false; editProduct($event)"
+        (deleteProduct)="deleteProduct($event)"
+      ></app-product-details-page>
+    </mat-tab>
+  }
 </mat-tab-group>

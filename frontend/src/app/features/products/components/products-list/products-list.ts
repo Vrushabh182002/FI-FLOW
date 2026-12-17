@@ -1,3 +1,4 @@
+import { forkJoin } from 'rxjs';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { SHARED_IMPORTS } from '../../../../shared/constants/shared-imports';
 import { ProductsForm } from '../products-form/products-form';
@@ -9,10 +10,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogModel, CustomDialog } from '../../../../shared/components/custom-dialog/custom-dialog';
 import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
 import { CommonService } from '../../../../shared/common.service';
-import { forkJoin } from 'rxjs';
+import { ProductDetailsPage } from '../product-details-page/product-details-page';
 
 @Component({
-  imports: [...SHARED_IMPORTS, ProductsForm, CustomGrid],
+  imports: [...SHARED_IMPORTS, ProductsForm, CustomGrid, ProductDetailsPage],
   standalone: true,
   selector: 'app-products-list',
   styleUrl: './products-list.css',
@@ -37,6 +38,7 @@ export class ProductsList implements OnInit {
 
   addProduct = false;
   updateProduct = false;
+  viewProductDetails = false;
 
   ngOnInit(): void {
     // this.setCols();
@@ -111,11 +113,17 @@ export class ProductsList implements OnInit {
   accessForm(): void {
     this.addProduct = false;
     this.updateProduct = false;
+    this.viewProductDetails = false;
     this.selectedIndex = 0;
   }
 
   viewProduct(product: any): void {
-
+    this.selectedProduct = product;
+    this.addProduct = false;
+    this.updateProduct = false;
+    this.viewProductDetails = true;
+    this.selectedIndex = 1;
+    this.cdr.markForCheck();
   }
 
   editProduct(product: any): void {
@@ -207,65 +215,5 @@ export class ProductsList implements OnInit {
       }
     });
   }
-
-  // setCols(): void {
-  //   this.cols = [
-  //     {
-  //       field: 'sno',
-  //       header: 'S.No',
-  //       width: '50px',
-  //       sortable: false,
-  //       filter: false
-  //     },
-  //     {
-  //       field: 'code',
-  //       header: 'Code',
-  //       width: '100px',
-  //       sortable: true,
-  //       filterable: true,
-  //       filterType: 'text'
-  //     },
-  //     {
-  //       type: 'image',
-  //       field: 'image',
-  //       header: 'Image',
-  //       width: '120px',
-  //       sortable: false,
-  //       filter: false
-  //     },
-  //     {
-  //       field: 'name',
-  //       header: 'Name',
-  //       width: '150px',
-  //       sortable: true,
-  //       filterable: true,
-  //       filterType: 'text'
-  //     },
-  //     {
-  //       field: 'dimensions',
-  //       header: 'Size (L × W)',
-  //       width: '150px',
-  //       sortable: false,
-  //       filterable: true,
-  //       filterType: 'text'
-  //     },
-  //     {
-  //       field: 'unitsPerBox',
-  //       header: 'Units / Box',
-  //       width: '50px',
-  //       sortable: true,
-  //       filterable: true,
-  //       filterType: 'text'
-  //     },
-  //     {
-  //       field: 'coveragePerBoxSqFt',
-  //       header: 'Coverage (Sq. Ft.)',
-  //       width: '50px',
-  //       sortable: true,
-  //       filterable: true,
-  //       filterType: 'text'
-  //     }
-  //   ];
-  // }
 
 }
