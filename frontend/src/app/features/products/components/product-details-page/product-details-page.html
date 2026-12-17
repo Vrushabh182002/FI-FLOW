@@ -1,1 +1,317 @@
-<p>product-details-page works!</p>
+<div class="pdp-wrapper container-fluid px-2 px-md-3 py-3">
+  <!-- Back Button -->
+  <div class="mb-3">
+    <button mat-stroked-button type="button" class="back-btn" (click)="closeTab.emit()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Products List
+    </button>
+  </div>
+
+  <!-- Header: Title, Status, Actions -->
+  <div
+    class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4"
+  >
+    <div>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <h2 class="pdp-title mb-0">
+          {{ productData().basicInfo?.name || productData().name || '-' }}
+        </h2>
+        <span
+          class="status-pill"
+          [class.status-active]="productData().activeFlag === 1"
+          [class.status-inactive]="productData().activeFlag !== 1"
+        >
+          {{ productData().activeFlag === 1 ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <p class="pdp-subtitle mb-0 mt-1">
+        Code: <strong>{{ productData().code || productData().basicInfo?.code || '-' }}</strong> ·
+        ID: #{{ productData().id }}
+      </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 header-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        class="action-btn-edit"
+        (click)="editProduct.emit(productData())"
+      >
+        <mat-icon>edit</mat-icon>
+        Edit Product
+      </button>
+      <button
+        mat-flat-button
+        type="button"
+        class="action-btn-delete"
+        (click)="deleteProduct.emit(productData())"
+      >
+        <mat-icon>delete</mat-icon>
+        Delete
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace Card -->
+  <div class="pdp-card">
+    <div class="row g-4 align-items-start">
+      <!-- Left Column: Image Gallery -->
+      <div class="col-12 col-lg-4 col-xl-4">
+        <div class="gallery-sticky">
+          <div class="primary-stage">
+            @if (activeImageUrl()) {
+              <img
+                [src]="activeImageUrl()"
+                [alt]="productData().name"
+                class="primary-img"
+                [class.is-swapping]="isSwapping()"
+              />
+            } @else {
+              <div class="text-muted small">No Image Available</div>
+            }
+          </div>
+
+          @if (sortedGallery().length > 0) {
+            <div class="thumb-strip mt-3" role="list" aria-label="Product gallery thumbnails">
+              @for (img of sortedGallery(); track img.fileId) {
+                <button
+                  type="button"
+                  class="thumb-btn"
+                  [class.is-active]="activeImageUrl() === img.url"
+                  (click)="selectImage(img.url)"
+                  [attr.aria-label]="'View ' + img.name"
+                  [attr.aria-pressed]="activeImageUrl() === img.url"
+                >
+                  <img [src]="img.url" [alt]="img.name" />
+                  @if (img.isPrimary) {
+                    <span class="primary-dot" title="Primary Image"></span>
+                  }
+                </button>
+              }
+            </div>
+            <p class="gallery-hint text-center mb-0 mt-2">
+              Click any thumbnail to swap primary view · {{ sortedGallery().length }} images
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Right Column: KPIs, Basic Info, Tabs -->
+      <div class="col-12 col-lg-8 col-xl-8">
+        <!-- KPI Cards Row -->
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-md-3">
+            <div class="kpi-card h-100">
+              <div class="kpi-label">Dimensions (L×W×T)</div>
+              <div class="kpi-value">{{ formattedDimensions() }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card h-100">
+              <div class="kpi-label">Units / Box</div>
+              <div class="kpi-value">{{ productData().packaging?.unitsPerBox ?? '-' }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card h-100">
+              <div class="kpi-label">Coverage / Box</div>
+              <div class="kpi-value">
+                {{ productData().packaging?.coveragePerBoxSqFt | number: '1.3-3' }} Sq. Ft.
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="kpi-card h-100">
+              <div class="kpi-label">Weight / Box</div>
+              <div class="kpi-value">
+                {{ productData().packaging?.weightPerBoxKg | number: '1.3-3' }} kg
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Basic Information Box -->
+        <div class="info-box mb-4">
+          <h3 class="section-title mb-3">Basic Information</h3>
+          <div class="row g-3">
+            <div class="col-6 col-md-6">
+              <div class="meta-label">Product Code</div>
+              <div class="meta-value">{{ productData().basicInfo?.code || '-' }}</div>
+            </div>
+            <div class="col-6 col-md-6">
+              <div class="meta-label">Category ID</div>
+              <div class="meta-value">{{ productData().basicInfo?.category ?? '-' }}</div>
+            </div>
+            <div class="col-6 col-md-6">
+              <div class="meta-label">Series ID</div>
+              <div class="meta-value">{{ productData().basicInfo?.series ?? '-' }}</div>
+            </div>
+            <div class="col-6 col-md-6">
+              <div class="meta-label">Status Code</div>
+              <div class="meta-value">{{ productData().basicInfo?.status ?? '-' }}</div>
+            </div>
+            <div class="col-12">
+              <div class="meta-label">Description</div>
+              <div class="meta-value">
+                {{ productData().basicInfo?.description || 'No description provided.' }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Underline Tabs -->
+        <div class="tabs-bar mb-3" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.is-active]="activeTab() === 'specs'"
+            (click)="setTab('specs')"
+          >
+            Specifications
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.is-active]="activeTab() === 'packaging'"
+            (click)="setTab('packaging')"
+          >
+            Packaging Details
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            [class.is-active]="activeTab() === 'media'"
+            (click)="setTab('media')"
+          >
+            Media Files ({{ sortedGallery().length }})
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        @switch (activeTab()) {
+          @case ('specs') {
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Length</div>
+                  <div class="spec-val">{{ productData().specifications?.lengthMm ?? '-' }} mm</div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Width</div>
+                  <div class="spec-val">{{ productData().specifications?.widthMm ?? '-' }} mm</div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Thickness</div>
+                  <div class="spec-val">
+                    {{ productData().specifications?.thicknessMm ?? '-' }} mm
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Surface Finish ID</div>
+                  <div class="spec-val">
+                    {{ productData().specifications?.surfaceFinish ?? '-' }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Number of Faces</div>
+                  <div class="spec-val">
+                    {{ productData().specifications?.numberOfFaces ?? '-' }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Recommended Applications</div>
+                  <div class="spec-val">
+                    {{ productData().specifications?.recommendedApplications || '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('packaging') {
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Units per Box</div>
+                  <div class="spec-val">{{ productData().packaging?.unitsPerBox ?? '-' }} pcs</div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Coverage per Box</div>
+                  <div class="spec-val">
+                    {{ productData().packaging?.coveragePerBoxSqFt | number: '1.2-3' }} Sq. Ft.
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Weight per Box</div>
+                  <div class="spec-val">
+                    {{ productData().packaging?.weightPerBoxKg | number: '1.2-3' }} kg
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="spec-tile">
+                  <div class="spec-key">Est. Weight per Unit</div>
+                  <div class="spec-val">{{ weightPerUnit() }} kg</div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('media') {
+            <div class="table-responsive border rounded-3">
+              <table class="table table-hover align-middle mb-0 media-table">
+                <thead class="table-light">
+                  <tr>
+                    <th>Order</th>
+                    <th>File Name</th>
+                    <th>Role</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (img of sortedGallery(); track img.fileId) {
+                    <tr>
+                      <td>{{ img.displayOrder + 1 }}</td>
+                      <td class="text-break">{{ img.name }}</td>
+                      <td>
+                        <span class="role-badge" [class.role-primary]="img.isPrimary">
+                          {{ img.isPrimary ? 'Primary' : 'Gallery' }}
+                        </span>
+                      </td>
+                      <td class="text-end">
+                        <button
+                          type="button"
+                          class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+                          (click)="selectImage(img.url)"
+                        >
+                          Preview
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</div>
