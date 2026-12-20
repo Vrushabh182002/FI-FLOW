@@ -9,12 +9,6 @@ export const routes: Routes = [
       import('./core/auth/login/login').then((m) => m.Login),
   },
 
-  // {
-  //   path: 'register',
-  //   loadComponent: () =>
-  //     import('./core/auth/register/register').then((m) => m.Register),
-  // },
-
   {
     path: '',
     canActivate: [authGuard],
@@ -60,24 +54,14 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            redirectTo: 'product-image-upload',
+            redirectTo: 'products-list',
             pathMatch: 'full',
           },
 
           {
             path: '',
             loadChildren: () => import('./features/products/products.routes').then((m) => m.routes),
-          },
-          // {
-          //   path: 'products-list',
-          //   loadComponent: () =>
-          //     import('./features/products').then((m) => m.ProductsListComponent),
-          // }
-          // {
-          //   path: 'add-product',
-          //   loadComponent: () =>
-          //     import('./features/products/add-product/add-product').then((m) => m.AddProductComponent),
-          // },
+          }
         ]
       },
 
@@ -103,18 +87,6 @@ export const routes: Routes = [
       //     },
       //   ]
       // },
-
-
-
-
-
-
-
-
-
-
-
-
 
     ],
   },
