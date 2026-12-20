@@ -1445,7 +1445,7 @@ button:disabled {
 .grid-cell-image {
   display: block;
   width: 100px;
-  height: 100px;
+  height: 50px;
   object-fit: contain;
   border-radius: 6px;
 }
@@ -1513,8 +1513,8 @@ button:disabled {
 
 .image-lightbox-close {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: -12px;
+  right: -12px;
   width: 32px;
   height: 32px;
   border: none;
