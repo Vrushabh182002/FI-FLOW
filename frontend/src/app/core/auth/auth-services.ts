@@ -22,15 +22,7 @@ export class AuthService {
   private http = inject(HttpClient);
   private prefix = environment.backendUrl;
   private authStatus$: Observable<AuthStatus> | null = null;
-
-  // register(data: any) {
-  //   return this.http.post(`${this.prefix}/api/auth/register`, data).pipe(
-  //     map((response: any) => response.data),
-  //     catchError((error) => {
-  //       throw error;
-  //     }),
-  //   );
-  // }
+  private authVersion = 0;
 
   checkUser(data: any) {
     return this.http.get(`${this.prefix}/api/auth/check-user/${data}`).pipe(
@@ -41,17 +33,59 @@ export class AuthService {
     );
   }
 
-  // checkAuth() {
-  //   return this.http.get<AuthStatus>(`${this.prefix}/api/auth/me`);
+  // checkAuth(force = false): Observable<AuthStatus> {
+    
+  //   if (force) {
+  //     this.clearAuthCache();
+  //   }
+
+  //   if (!this.authStatus$) {
+
+  //     const requestVersion = this.authVersion;
+      
+  //     this.authStatus$ = this.http
+  //       .get<AuthStatus>(`${this.prefix}/api/auth/me`)
+  //       .pipe(
+  //         catchError((error) => {
+  //           this.clearAuthCache();
+  //           return throwError(() => error);
+  //         }),
+  //         shareReplay({
+  //           bufferSize: 1,
+  //           refCount: false,
+  //         }),
+  //       );
+  //   }
+
+  //   return this.authStatus$;
   // }
 
-  checkAuth(): Observable<AuthStatus> {
+    checkAuth(force = false): Observable<AuthStatus> {
+    if (force) {
+      this.clearAuthCache();
+    }
+
     if (!this.authStatus$) {
+      const requestVersion = this.authVersion;
+
       this.authStatus$ = this.http
         .get<AuthStatus>(`${this.prefix}/api/auth/me`)
         .pipe(
+          tap((status) => {
+            // If logout/login/refresh happened while /me was in flight, drop this cache
+            if (requestVersion !== this.authVersion) {
+              this.authStatus$ = null;
+              return;
+            }
+            // Don't permanently cache an unauthenticated response
+            if (!status?.authenticated) {
+              this.authStatus$ = null;
+            }
+          }),
           catchError((error) => {
-            this.clearAuthCache();
+            if (requestVersion === this.authVersion) {
+              this.clearAuthCache();
+            }
             return throwError(() => error);
           }),
           shareReplay({
@@ -63,21 +97,25 @@ export class AuthService {
 
     return this.authStatus$;
   }
-
+  
   clearAuthCache() {
+    this.authVersion++;
     this.authStatus$ = null;
   }
 
   refreshAuth(): Observable<AuthStatus> {
-    this.clearAuthCache();
-    return this.checkAuth();
+    // this.clearAuthCache();
+    return this.checkAuth(true);
   }
 
   login(data: any) {
+    
+    this.clearAuthCache();
     return this.http.post(`${this.prefix}/api/auth/login`, data).pipe(
       map((response: any) => response.data),
       tap(() => this.clearAuthCache()),
       catchError((error) => {
+        this.clearAuthCache();
         throw error;
       }),
     );
@@ -90,6 +128,7 @@ export class AuthService {
       map((response: any) => response.data),
       tap(() => this.clearAuthCache()),
       catchError((error) => {
+        this.clearAuthCache();
         throw error;
       }),
     );
