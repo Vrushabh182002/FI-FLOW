@@ -11,6 +11,7 @@ import { ConfirmDialogModel, CustomDialog } from '../../../../shared/components/
 import { SHARED_CONSTANTS } from '../../../../shared/constants/shared-contants';
 import { CommonService } from '../../../../shared/common.service';
 import { ProductDetailsPage } from '../product-details-page/product-details-page';
+import { LookupItem, LookupMap } from '../../../../shared/common.model';
 
 @Component({
   imports: [...SHARED_IMPORTS, ProductsForm, CustomGrid, ProductDetailsPage],
@@ -33,6 +34,15 @@ export class ProductsList implements OnInit {
   selectedIndex = 0;
   selectedProduct: any = null;
 
+  categoryList: any[] = [];
+  subwayCategoryList: any[] = [];
+  regularCategoryList: any[] = [];
+  seriesList: any[] = [];
+  statusList: any[] = [];
+  surfaceFinishList: any[] = [];
+  subwayFinishList: any[] = [];
+  regularFinishList: any[] = [];
+
   rows: any[] = [];
   cols: any[] = [];
 
@@ -49,22 +59,58 @@ export class ProductsList implements OnInit {
   loadProducts() {
     forkJoin({
       cols: this.cmnService.getColumnsByTableId(SHARED_CONSTANTS.tableId.listProducts),
-      rows: this.service.getAllProducts()
+      rows: this.service.getAllProducts(),
+      status: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.status),
+      series: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.series),
+      subwayCategories: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.subwaySeriesCategory),
+      regularFinishes: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.regularFinish),
+      subwayFinishes: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.subwayFinish),
+      regularCategories: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.regularSeriesCategory),
     }).subscribe({
       next: (res) => {
+
+        this.subwayCategoryList = res.subwayCategories;
+        this.regularCategoryList = res.regularCategories;
+        this.subwayFinishList = res.subwayFinishes;
+        this.regularFinishList = res.regularFinishes;
+        this.seriesList = res.series;
+        this.statusList = res.status;
+
+        const seriesMap: LookupMap = this.buildLookupMap(this.seriesList);
+        const subwayCategoryMap: LookupMap = this.buildLookupMap(this.subwayCategoryList);
+        const regularCategoryMap: LookupMap = this.buildLookupMap(this.regularCategoryList);
+        const statusMap: LookupMap = this.buildLookupMap(this.statusList);
+        const subwayFinishMap: LookupMap = this.buildLookupMap(this.subwayFinishList);
+        const regularFinishMap: LookupMap = this.buildLookupMap(this.regularFinishList);
+
         this.cols = res.cols.lstOfColumns;
-        this.rows = res.rows.map((row: any, index: number) => ({
-          sno: index + 1,
-          ...row,
-          image: row.media.primaryImageUrl,
-          code: row.code ?? row.basicInfo?.code ?? '-',
-          name: row.name ?? row.basicInfo?.name ?? '-',
-          dimensions: row.specifications
-            ? `${row.specifications.lengthMm} × ${row.specifications.widthMm} mm`
-            : '-',
-          unitsPerBox: row.packaging?.unitsPerBox ?? '-',
-          coveragePerBoxSqFt: row.packaging?.coveragePerBoxSqFt ?? '-',
-        }));
+        this.rows = res.rows.map((row: any, index: number) => {
+          const categoryId = row.basicInfo.category;
+          const categoryName = subwayCategoryMap[categoryId] || regularCategoryMap[categoryId] || '-';
+          const seriesId = row.basicInfo.series;
+          const seriesName = seriesMap[seriesId] || '-';
+          const statusId = row.basicInfo.status;
+          const statusName = statusMap[statusId] || '-';
+          const finishId = row.specifications.surfaceFinish;
+          const finishName = subwayFinishMap[finishId] || regularFinishMap[finishId] || '-';
+
+          return {
+            categoryName,
+            seriesName,
+            statusName,
+            finishName,
+            sno: index + 1,
+            ...row,
+            image: row.media.primaryImageUrl,
+            code: row.code ?? row.basicInfo?.code ?? '-',
+            name: row.name ?? row.basicInfo?.name ?? '-',
+            dimensions: row.specifications
+              ? `${row.specifications.lengthMm} × ${row.specifications.widthMm} mm`
+              : '-',
+            unitsPerBox: row.packaging?.unitsPerBox ?? '-',
+            coveragePerBoxSqFt: row.packaging?.coveragePerBoxSqFt ?? '-',
+          }
+        });
         this.cdr.markForCheck();
       },
       error: (error) => {
@@ -75,6 +121,9 @@ export class ProductsList implements OnInit {
         });
       }
     });
+  }
+  finishList(finishList: any): LookupMap {
+    throw new Error('Method not implemented.');
   }
 
   openProductForm(): void {
@@ -216,4 +265,10 @@ export class ProductsList implements OnInit {
     });
   }
 
+  buildLookupMap(items: LookupItem[] = []): LookupMap {
+    return items.reduce<LookupMap>((acc, item) => {
+      acc[item.lookupId] = item.lookupName;
+      return acc;
+    }, {});
+  }
 }
