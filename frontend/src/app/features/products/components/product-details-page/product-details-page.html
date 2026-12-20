@@ -1,62 +1,64 @@
 <div class="pdp-wrapper container-fluid px-2 px-md-3 py-3">
   <!-- Back Button -->
-  <div class="mb-3">
+  <div class="pdp-back-row">
     <button mat-stroked-button type="button" class="back-btn" (click)="closeTab.emit()">
       <mat-icon>arrow_back</mat-icon>
-      Back to Products List
+      <span>Back to Products List</span>
     </button>
   </div>
 
-  <!-- Header: Title, Status, Actions -->
-  <div
-    class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4"
-  >
-    <div>
-      <div class="d-flex align-items-center flex-wrap gap-2">
+  <!-- Header: Title + Status on row 1; Code/ID + Actions aligned on row 2 -->
+  <div class="pdp-header mb-4">
+    <div class="pdp-header-left">
+      <div class="pdp-title-row">
         <h2 class="pdp-title mb-0">
           {{ productData().basicInfo?.name || productData().name || '-' }}
         </h2>
         <span
           class="status-pill"
-          [class.status-active]="productData().activeFlag === 1"
-          [class.status-inactive]="productData().activeFlag !== 1"
+          [class.status-active]="productData().statusName === 'Active'"
+          [class.status-upcoming]="productData().statusName === 'Coming Soon'"
+          [class.status-inactive]="productData().statusName == 'Discontinued'"
         >
-          {{ productData().activeFlag === 1 ? 'Active' : 'Inactive' }}
+          {{ productData().statusName }}
         </span>
       </div>
-      <p class="pdp-subtitle mb-0 mt-1">
-        Code: <strong>{{ productData().code || productData().basicInfo?.code || '-' }}</strong> ·
-        ID: #{{ productData().id }}
-      </p>
-    </div>
 
-    <div class="d-flex align-items-center gap-2 header-actions">
-      <button
-        mat-stroked-button
-        type="button"
-        class="action-btn-edit"
-        (click)="editProduct.emit(productData())"
-      >
-        <mat-icon>edit</mat-icon>
-        Edit Product
-      </button>
-      <button
-        mat-flat-button
-        type="button"
-        class="action-btn-delete"
-        (click)="deleteProduct.emit(productData())"
-      >
-        <mat-icon>delete</mat-icon>
-        Delete
-      </button>
+      <div class="pdp-meta-row">
+        <p class="pdp-subtitle">
+          Code: <strong>{{ productData().code || productData().basicInfo?.code || '-' }}</strong> ·
+          <!-- ID: #{{ productData().id }} -->
+        </p>
+
+        <div class="header-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            class="action-btn-edit"
+            (click)="editProduct.emit(productData())"
+          >
+            <mat-icon>edit</mat-icon>
+            Edit Product
+          </button>
+          <button
+            mat-flat-button
+            type="button"
+            class="action-btn-delete"
+            (click)="deleteProduct.emit(productData())"
+          >
+            <mat-icon>delete</mat-icon>
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Main Workspace Card -->
   <div class="pdp-card">
-    <div class="row g-4 align-items-start">
+    <div class="pdp-main-grid">
       <!-- Left Column: Image Gallery -->
-      <div class="col-12 col-lg-4 col-xl-4">
+      <div>
         <div class="gallery-sticky">
           <div class="primary-stage">
             @if (activeImageUrl()) {
@@ -97,60 +99,52 @@
       </div>
 
       <!-- Right Column: KPIs, Basic Info, Tabs -->
-      <div class="col-12 col-lg-8 col-xl-8">
+      <div>
         <!-- KPI Cards Row -->
-        <div class="row g-3 mb-3">
-          <div class="col-6 col-md-3">
-            <div class="kpi-card h-100">
-              <div class="kpi-label">Dimensions (L×W×T)</div>
-              <div class="kpi-value">{{ formattedDimensions() }}</div>
+        <div class="pdp-kpi-grid">
+          <div class="kpi-card h-100">
+            <div class="kpi-label">Dimensions (L×W)</div>
+            <div class="kpi-value">{{ formattedDimensions() }}</div>
+          </div>
+          <div class="kpi-card h-100">
+            <div class="kpi-label">Units / Box</div>
+            <div class="kpi-value">{{ productData().packaging?.unitsPerBox ?? '-' }}</div>
+          </div>
+          <div class="kpi-card h-100">
+            <div class="kpi-label">Coverage / Box</div>
+            <div class="kpi-value">
+              {{ productData().packaging?.coveragePerBoxSqFt | number: '1.3-3' }} Sq. Ft.
             </div>
           </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-card h-100">
-              <div class="kpi-label">Units / Box</div>
-              <div class="kpi-value">{{ productData().packaging?.unitsPerBox ?? '-' }}</div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-card h-100">
-              <div class="kpi-label">Coverage / Box</div>
-              <div class="kpi-value">
-                {{ productData().packaging?.coveragePerBoxSqFt | number: '1.3-3' }} Sq. Ft.
-              </div>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-card h-100">
-              <div class="kpi-label">Weight / Box</div>
-              <div class="kpi-value">
-                {{ productData().packaging?.weightPerBoxKg | number: '1.3-3' }} kg
-              </div>
+          <div class="kpi-card h-100">
+            <div class="kpi-label">Weight / Box</div>
+            <div class="kpi-value">
+              {{ productData().packaging?.weightPerBoxKg | number: '1.3-3' }} kg
             </div>
           </div>
         </div>
 
         <!-- Basic Information Box -->
-        <div class="info-box mb-4">
-          <h3 class="section-title mb-3">Basic Information</h3>
-          <div class="row g-3">
-            <div class="col-6 col-md-6">
+        <div class="info-box">
+          <h3 class="section-title">Basic Information</h3>
+          <div class="pdp-two-col-grid">
+            <div>
               <div class="meta-label">Product Code</div>
               <div class="meta-value">{{ productData().basicInfo?.code || '-' }}</div>
             </div>
-            <div class="col-6 col-md-6">
-              <div class="meta-label">Category ID</div>
-              <div class="meta-value">{{ productData().basicInfo?.category ?? '-' }}</div>
+            <div>
+              <div class="meta-label">Category</div>
+              <div class="meta-value">{{ productData()?.categoryName ?? '-' }}</div>
             </div>
-            <div class="col-6 col-md-6">
-              <div class="meta-label">Series ID</div>
-              <div class="meta-value">{{ productData().basicInfo?.series ?? '-' }}</div>
+            <div>
+              <div class="meta-label">Series</div>
+              <div class="meta-value">{{ productData()?.seriesName ?? '-' }}</div>
             </div>
-            <div class="col-6 col-md-6">
-              <div class="meta-label">Status Code</div>
-              <div class="meta-value">{{ productData().basicInfo?.status ?? '-' }}</div>
+            <div>
+              <div class="meta-label">Status</div>
+              <div class="meta-value">{{ productData()?.statusName ?? '-' }}</div>
             </div>
-            <div class="col-12">
+            <div class="pdp-span-2">
               <div class="meta-label">Description</div>
               <div class="meta-value">
                 {{ productData().basicInfo?.description || 'No description provided.' }}
@@ -193,96 +187,76 @@
         <!-- Tab Panels -->
         @switch (activeTab()) {
           @case ('specs') {
-            <div class="row g-3">
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Length</div>
-                  <div class="spec-val">{{ productData().specifications?.lengthMm ?? '-' }} mm</div>
+            <div class="pdp-two-col-grid">
+              <div class="spec-tile">
+                <div class="spec-key">Length</div>
+                <div class="spec-val">{{ productData().specifications?.lengthMm ?? '-' }} mm</div>
+              </div>
+              <div class="spec-tile">
+                <div class="spec-key">Width</div>
+                <div class="spec-val">{{ productData().specifications?.widthMm ?? '-' }} mm</div>
+              </div>
+              <div class="spec-tile">
+                <div class="spec-key">Thickness</div>
+                <div class="spec-val">
+                  {{ productData().specifications?.thicknessMm ?? '-' }} mm
                 </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Width</div>
-                  <div class="spec-val">{{ productData().specifications?.widthMm ?? '-' }} mm</div>
+              <div class="spec-tile">
+                <div class="spec-key">Surface Finish</div>
+                <div class="spec-val">
+                  {{ productData()?.finishName ?? '-' }}
                 </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Thickness</div>
-                  <div class="spec-val">
-                    {{ productData().specifications?.thicknessMm ?? '-' }} mm
-                  </div>
+              <div class="spec-tile">
+                <div class="spec-key">Number of Faces</div>
+                <div class="spec-val">
+                  {{ productData().specifications?.numberOfFaces ?? '-' }}
                 </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Surface Finish ID</div>
-                  <div class="spec-val">
-                    {{ productData().specifications?.surfaceFinish ?? '-' }}
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Number of Faces</div>
-                  <div class="spec-val">
-                    {{ productData().specifications?.numberOfFaces ?? '-' }}
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Recommended Applications</div>
-                  <div class="spec-val">
-                    {{ productData().specifications?.recommendedApplications || '-' }}
-                  </div>
+              <div class="spec-tile">
+                <div class="spec-key">Recommended Applications</div>
+                <div class="spec-val">
+                  {{ productData().specifications?.recommendedApplications || '-' }}
                 </div>
               </div>
             </div>
           }
 
           @case ('packaging') {
-            <div class="row g-3">
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Units per Box</div>
-                  <div class="spec-val">{{ productData().packaging?.unitsPerBox ?? '-' }} pcs</div>
+            <div class="pdp-two-col-grid">
+              <div class="spec-tile">
+                <div class="spec-key">Units per Box</div>
+                <div class="spec-val">{{ productData().packaging?.unitsPerBox ?? '-' }} pcs</div>
+              </div>
+              <div class="spec-tile">
+                <div class="spec-key">Coverage per Box</div>
+                <div class="spec-val">
+                  {{ productData().packaging?.coveragePerBoxSqFt | number: '1.2-3' }} Sq. Ft.
                 </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Coverage per Box</div>
-                  <div class="spec-val">
-                    {{ productData().packaging?.coveragePerBoxSqFt | number: '1.2-3' }} Sq. Ft.
-                  </div>
+              <div class="spec-tile">
+                <div class="spec-key">Weight per Box</div>
+                <div class="spec-val">
+                  {{ productData().packaging?.weightPerBoxKg | number: '1.2-3' }} kg
                 </div>
               </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Weight per Box</div>
-                  <div class="spec-val">
-                    {{ productData().packaging?.weightPerBoxKg | number: '1.2-3' }} kg
-                  </div>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6">
-                <div class="spec-tile">
-                  <div class="spec-key">Est. Weight per Unit</div>
-                  <div class="spec-val">{{ weightPerUnit() }} kg</div>
-                </div>
+              <div class="spec-tile">
+                <div class="spec-key">Est. Weight per Unit</div>
+                <div class="spec-val">{{ weightPerUnit() }} kg</div>
               </div>
             </div>
           }
 
           @case ('media') {
-            <div class="table-responsive border rounded-3">
-              <table class="table table-hover align-middle mb-0 media-table">
-                <thead class="table-light">
+            <div class="media-table-wrap">
+              <table class="media-table">
+                <thead>
                   <tr>
                     <th>Order</th>
                     <th>File Name</th>
                     <th>Role</th>
-                    <th class="text-end">Action</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -292,13 +266,13 @@
                       <td class="text-break">{{ img.name }}</td>
                       <td>
                         <span class="role-badge" [class.role-primary]="img.isPrimary">
-                          {{ img.isPrimary ? 'Primary' : 'Gallery' }}
+                          {{ img.isPrimary ? 'Primary' : 'Others' }}
                         </span>
                       </td>
-                      <td class="text-end">
+                      <td>
                         <button
                           type="button"
-                          class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+                          class="preview-link-btn"
                           (click)="selectImage(img.url)"
                         >
                           Preview
