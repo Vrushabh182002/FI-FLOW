@@ -26,3 +26,11 @@ export interface ProductImage {
   error?: string;
   isPrimary: boolean;
 }
+
+export interface LookupItem {
+  lookupId: number;
+  lookupCode: string;
+  lookupName: string;
+}
+
+export type LookupMap = Record<number, string>;
