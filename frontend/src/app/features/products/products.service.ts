@@ -21,7 +21,7 @@ export class ProductsService {
     }
 
     getProductById(productId: string | number) {
-        return this.http.get(`${this.prefix}/products/${productId}`).pipe(
+        return this.http.get(`${this.prefix}/api/products/${productId}`).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
@@ -39,7 +39,7 @@ export class ProductsService {
     }
 
     updateProductById(productId: string, productData: any) {
-        return this.http.put(`${this.prefix}/products/update-product/${productId}`, productData).pipe(
+        return this.http.post(`${this.prefix}/api/products/update-product/${productId}`, productData).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
@@ -48,7 +48,7 @@ export class ProductsService {
     }
 
     deleteProductById(productId: string | number) {
-        return this.http.post(`${this.prefix}/products/${productId}/deactivate`, {}).pipe(
+        return this.http.post(`${this.prefix}/api/products/${productId}/deactivate`, {}).pipe(
             map((res: any) => res?.data),
             catchError((error) => {
                 throw error;
