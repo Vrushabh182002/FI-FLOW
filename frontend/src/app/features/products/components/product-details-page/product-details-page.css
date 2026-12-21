@@ -244,6 +244,7 @@
 .pdp-wrapper .thumb-strip {
   display: flex;
   justify-content: space-evenly;
+
   /* gap: 10px; */
   overflow-x: auto;
   padding-bottom: 4px;
