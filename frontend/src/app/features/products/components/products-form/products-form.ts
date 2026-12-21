@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ViewChild, inject, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { SHARED_IMPORTS } from '../../../../shared/constants/shared-imports';
@@ -19,7 +19,7 @@ import { MatSelectChange } from '@angular/material/select';
   templateUrl: './products-form.html',
   styleUrl: './products-form.css',
 })
-export class ProductsForm implements OnInit {
+export class ProductsForm implements OnInit, AfterViewInit {
   @Input() productData: any = null;
   @Input() save: boolean = true;
   @Output() closeTab = new EventEmitter<void>();
@@ -37,6 +37,10 @@ export class ProductsForm implements OnInit {
 
   uploadedProductImages: UploadedImage[] = [];
   isSubmitting = false;
+
+  // [ADDED] Buffers media until mat-tab mounts ViewChild on edit
+  private viewReady = false;
+  private pendingMediaToLoad: any = null;
 
   // Dropdown lists populated via forkJoin
   categoryList: any[] = [];
@@ -78,6 +82,14 @@ export class ProductsForm implements OnInit {
     this.loadDropdowns();
   }
 
+  ngAfterViewInit(): void {
+    this.viewReady = true;
+    if (this.pendingMediaToLoad) {
+      this.imageUploadComponent?.loadExistingImages(this.pendingMediaToLoad);
+      this.pendingMediaToLoad = null;
+    }
+  }
+
   loadDropdowns(): void {
     forkJoin({
       series: this.cmnService.getDropdown(SHARED_CONSTANTS.lookUpTypes.series),
@@ -109,13 +121,52 @@ export class ProductsForm implements OnInit {
     });
   }
 
+  // loadProductData(data: any): void {
+  //   if (data) {
+  //     this.productForm.patchValue({
+  //       basicInfo: data.basicInfo,
+  //       specifications: data.specifications,
+  //       packaging: data.packaging
+  //     });
+  //   }
+  // }
+
   loadProductData(data: any): void {
-    if (data) {
-      this.productForm.patchValue({
-        basicInfo: data.basicInfo,
-        specifications: data.specifications,
-        packaging: data.packaging
-      });
+    if (!data) return;
+
+    const seriesId = data.basicInfo?.series;
+    const categoryControl = this.basicInfo.get('category');
+    const finishControl = this.specifications.get('surfaceFinish');
+
+    if (seriesId) {
+      this.applySeriesDropdowns(seriesId);
+      categoryControl?.enable();
+      finishControl?.enable();
+    }
+
+    this.productForm.patchValue({
+      basicInfo: data.basicInfo,
+      specifications: data.specifications,
+      packaging: data.packaging,
+    });
+
+    if (data.media) {
+      if (this.viewReady && this.imageUploadComponent) {
+        this.imageUploadComponent.loadExistingImages(data.media);
+      } else {
+        this.pendingMediaToLoad = data.media;
+      }
+    }
+  }
+
+  private applySeriesDropdowns(seriesId: any): void {
+    const selectedSeries = this.seriesList.find((s) => s.lookupId === seriesId);
+    if (selectedSeries?.lookupName?.toLowerCase().includes('subway')) {
+      this.categoryList = this.subwayCategoryList;
+      this.surfaceFinishList = this.subwayFinishList;
+    } else {
+      this.categoryList = this.regularCategoryList;
+      this.surfaceFinishList = this.regularFinishList;
     }
   }
 
@@ -129,23 +180,10 @@ export class ProductsForm implements OnInit {
     surfaceFinishControl?.setValue(null);
 
     if (selectedSeriesId) {
-      // Assuming you know which ID corresponds to Subway vs Regular. 
-      // You can check by name or ID (e.g., matching text or a specific lookup ID)
-      const selectedSeries = this.seriesList.find(s => s.lookupId === selectedSeriesId);
-
-      if (selectedSeries?.lookupName?.toLowerCase().includes('subway')) {
-        this.categoryList = this.subwayCategoryList;
-        this.surfaceFinishList = this.subwayFinishList;
-      } else {
-        this.categoryList = this.regularCategoryList;
-        this.surfaceFinishList = this.regularFinishList;
-      }
-
-      // Enable category field once a series is chosen
+      this.applySeriesDropdowns(selectedSeriesId);
       categoryControl?.enable();
       surfaceFinishControl?.enable();
     } else {
-      // If series is cleared, clear category list and disable
       this.categoryList = [];
       this.surfaceFinishList = [];
       categoryControl?.disable();
@@ -186,29 +224,63 @@ export class ProductsForm implements OnInit {
       return;
     }
 
-    const formValues = this.productForm.getRawValue();
-    const primaryImage = this.imageUploadComponent?.getPrimaryImage();
-    const allUploadedImages = this.imageUploadComponent?.getUploadedImageData() || [];
-
-    if (allUploadedImages.length === 0 || !primaryImage) {
-      this.toast.warning('Please upload at least one product image and select a primary image.', 'Images Required', {
-        progressBar: true,
-        progressAnimation: 'decreasing',
-        positionClass: 'toast-bottom-center',
-      });
+    if (this.imageUploadComponent?.hasPendingUploads()) {
+      this.toast.warning(
+        'Please click "Upload Images" to finish uploading new images before saving.',
+        'Pending Uploads',
+        {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
+      );
       return;
     }
 
+    const formValues = this.productForm.getRawValue();
+    // const primaryImage = this.imageUploadComponent?.getPrimaryImage();
+    // const allUploadedImages = this.imageUploadComponent?.getUploadedImageData() || [];
+
+    // [CHANGED] Use getMediaPayload() so existing + new images keep isPrimary and displayOrder
+    const mediaPayload = this.imageUploadComponent?.getMediaPayload();
+
+    if (!mediaPayload) {
+      this.toast.warning(
+        'Please upload at least one product image and select a primary image.',
+        'Images Required',
+        {
+          progressBar: true,
+          progressAnimation: 'decreasing',
+          positionClass: 'toast-bottom-center',
+        }
+      );
+      return;
+    }
+
+    // if (allUploadedImages.length === 0 || !primaryImage) {
+    //   this.toast.warning('Please upload at least one product image and select a primary image.', 'Images Required', {
+    //     progressBar: true,
+    //     progressAnimation: 'decreasing',
+    //     positionClass: 'toast-bottom-center',
+    //   });
+    //   return;
+    // }
+
+    // const finalPayload = {
+    //   ...formValues,
+    //   media: {
+    //     primaryImageUrl: primaryImage?.url ?? '',
+    //     galleryImages: allUploadedImages.map(img => ({
+    //       fileId: img.fileId,
+    //       url: img.url,
+    //       name: img.name
+    //     }))
+    //   }
+    // };
+
     const finalPayload = {
       ...formValues,
-      media: {
-        primaryImageUrl: primaryImage?.url ?? '',
-        galleryImages: allUploadedImages.map(img => ({
-          fileId: img.fileId,
-          url: img.url,
-          name: img.name
-        }))
-      }
+      media: mediaPayload,
     };
 
     console.log('Final payload:', finalPayload);

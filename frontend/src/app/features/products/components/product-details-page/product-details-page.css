@@ -243,17 +243,18 @@
 
 .pdp-wrapper .thumb-strip {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-evenly;
+  /* gap: 10px; */
   overflow-x: auto;
   padding-bottom: 4px;
+  margin-top: 20px;
 }
 
 .pdp-wrapper .thumb-btn {
   position: relative;
-  flex: 0 0 68px;
-  width: 68px;
-  height: 68px;
+  /* flex: 0 0 68px; */
+  width: 125px;
+  height: 100px;
   padding: 4px;
   background-color: #f8fafc;
   border: 2px solid #e5e7eb;
