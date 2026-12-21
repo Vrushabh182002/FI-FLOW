@@ -6,6 +6,12 @@ import { upload } from '@imagekit/angular';
 import { firstValueFrom } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 
+// [ADDED] Typed media payload matching the product API contract
+export interface ProductMediaPayload {
+  primaryImageUrl: string;
+  galleryImages: UploadedImage[];
+}
+
 @Component({
   imports: [...SHARED_IMPORTS],
   standalone: true,
@@ -22,6 +28,7 @@ export class ProductImageUpload implements OnDestroy {
   readonly images = signal<ProductImage[]>([]);
   readonly uploading = signal(false);
   readonly dragOver = signal(false);
+
   readonly uploadedImages = computed(() =>
     this.images().filter(image => image.status === 'uploaded')
   );
@@ -29,6 +36,101 @@ export class ProductImageUpload implements OnDestroy {
   readonly totalImages = computed(() =>
     this.images().length
   );
+
+  // [ADDED] Enables "Upload Images" and blocks submit when new/failed files remain
+  readonly hasPendingUploads = computed(() =>
+    this.images().some(
+      (image) => image.status === 'selected' || image.status === 'failed'
+    )
+  );
+
+  // [ADDED] Hydrates existing ImageKit images when editing a product
+  loadExistingImages(media?: {
+    primaryImageUrl?: string;
+    galleryImages?: Array<{
+      fileId?: string;
+      url: string;
+      name: string;
+      isPrimary?: boolean;
+      displayOrder?: number;
+    }>;
+  }): void {
+    this.clearBlobUrls(this.images());
+
+    const gallery = [...(media?.galleryImages ?? [])].sort(
+      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)
+    );
+
+    if (!gallery.length && media?.primaryImageUrl) {
+      gallery.push({
+        fileId: undefined,
+        url: media.primaryImageUrl,
+        name: this.extractFileNameFromUrl(media.primaryImageUrl),
+        isPrimary: true,
+        displayOrder: 0,
+      });
+    }
+
+    const mapped: ProductImage[] = gallery.slice(0, this.maxImages).map((item, idx) => {
+      const isPrimary =
+        typeof item.isPrimary === 'boolean'
+          ? item.isPrimary
+          : item.url === media?.primaryImageUrl;
+
+      const fileName = item.name || this.extractFileNameFromUrl(item.url);
+
+      const existingResult: UploadedImage = {
+        fileId: item.fileId,
+        url: item.url,
+        filePath: undefined,
+        name: fileName,
+        isPrimary,
+        displayOrder: item.displayOrder ?? idx,
+      };
+
+      return {
+        id: item.fileId || crypto.randomUUID(),
+        fileName,
+        previewUrl: item.url,
+        progress: 100,
+        status: 'uploaded',
+        isPrimary,
+        displayOrder: item.displayOrder ?? idx,
+        isExisting: true,
+        result: existingResult,
+      };
+    });
+
+    if (mapped.length > 0 && !mapped.some((img) => img.isPrimary)) {
+      mapped[0].isPrimary = true;
+    }
+
+    this.images.set(mapped);
+  }
+
+  // [ADDED] Clears images and revokes any local blob URLs
+  resetImages(): void {
+    this.clearBlobUrls(this.images());
+    this.images.set([]);
+  }
+
+  private extractFileNameFromUrl(url: string): string {
+    try {
+      const clean = url.split('?')[0];
+      return clean.substring(clean.lastIndexOf('/') + 1) || 'product-image';
+    } catch {
+      return 'product-image';
+    }
+  }
+
+  // [ADDED] Guarded revokeObjectURL so ImageKit https URLs are never revoked
+  private clearBlobUrls(items: ProductImage[]): void {
+    for (const img of items) {
+      if (img.previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(img.previewUrl);
+      }
+    }
+  }
 
   onFilesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -98,10 +200,13 @@ export class ProductImageUpload implements OnDestroy {
       validImages.push({
         id: crypto.randomUUID(),
         file,
+        fileName: file.name,
         previewUrl: URL.createObjectURL(file),
         progress: 0,
         status: 'selected',
-        isPrimary: currentCount === 0 && validImages.length === 0
+        displayOrder: currentCount + validImages.length, // [ADDED]
+        isPrimary: currentCount === 0 && validImages.length === 0,
+        isExisting: false,
       });
 
     }
@@ -132,6 +237,9 @@ export class ProductImageUpload implements OnDestroy {
   }
 
   private async uploadSingle(image: ProductImage): Promise<void> {
+
+    if (!image.file) return;
+
     this.updateImage(image.id, {
       status: 'uploading',
       progress: 0,
@@ -159,7 +267,12 @@ export class ProductImageUpload implements OnDestroy {
         }
       });
 
-      const uploaded = result as unknown as UploadedImage;
+      // const uploaded = result as unknown as UploadedImage;
+      const uploaded: UploadedImage = {
+        ...(result as unknown as UploadedImage),
+        isPrimary: image.isPrimary,
+        displayOrder: image.displayOrder,
+      };
 
       this.updateImage(image.id, {
         status: 'uploaded',
@@ -216,15 +329,58 @@ export class ProductImageUpload implements OnDestroy {
       return;
     }
 
-    URL.revokeObjectURL(image.previewUrl);
-    this.images.update(current =>
-      current.filter(item => item.id !== id)
-    );
+    // URL.revokeObjectURL(image.previewUrl);
+    // this.images.update(current =>
+    //   current.filter(item => item.id !== id)
+    // );
 
-    const remaining = this.images();
-    if (remaining.length && !remaining.some(item => item.isPrimary)) {
-      this.setPrimary(remaining[0].id);
+    // const remaining = this.images();
+    // if (remaining.length && !remaining.some(item => item.isPrimary)) {
+    //   this.setPrimary(remaining[0].id);
+    // }
+
+    // [CHANGED] Only revoke local blob URLs
+    if (image.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(image.previewUrl);
     }
+
+    // [CHANGED] Reassign primary if removed and recalculate displayOrder
+    const remaining = this.images().filter((item) => item.id !== id);
+    if (remaining.length && !remaining.some((item) => item.isPrimary)) {
+      remaining[0] = { ...remaining[0], isPrimary: true };
+    }
+
+    this.images.set(
+      remaining.map((item, idx) => ({ ...item, displayOrder: idx }))
+    );
+  }
+
+  // [ADDED] Builds final media payload with updated isPrimary & displayOrder
+  getMediaPayload(): ProductMediaPayload | null {
+    const current = this.images();
+    if (!current.length) return null;
+
+    if (current.some((img) => img.status !== 'uploaded' || !img.result?.url)) {
+      return null;
+    }
+
+    const galleryImages: UploadedImage[] = current.map((img, index) => ({
+      fileId: img.result!.fileId,
+      url: img.result!.url,
+      filePath: img.result!.filePath,
+      size: img.file?.size ?? img.result!.size,
+      name: img.result!.name || img.fileName || `image-${index + 1}`,
+      isPrimary: img.isPrimary,
+      displayOrder: index,
+    }));
+
+    const primary =
+      galleryImages.find((img) => img.isPrimary) ?? galleryImages[0];
+
+    return {
+      primaryImageUrl: primary.url ?? '',
+      galleryImages,
+    };
   }
 
   getUploadedImageData(): UploadedImage[] {
@@ -241,9 +397,12 @@ export class ProductImageUpload implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.images().forEach(image =>
-      URL.revokeObjectURL(image.previewUrl)
-    );
+    // this.images().forEach(image =>
+    //   URL.revokeObjectURL(image.previewUrl)
+    // );
+
+    this.clearBlobUrls(this.images());
+
   }
 
 }

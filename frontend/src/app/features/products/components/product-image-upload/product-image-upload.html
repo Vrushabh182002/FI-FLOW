@@ -54,7 +54,10 @@
       @for (image of images(); track image.id) {
         <div class="image-card">
           <div class="image-wrapper">
-            <img [src]="image.previewUrl" [alt]="image.file.name" />
+            <img
+              [src]="image.previewUrl"
+              [alt]="image.fileName || image.file?.name || 'Product image'"
+            />
 
             @if (image.isPrimary) {
               <span class="primary-badge"> Primary </span>
@@ -62,9 +65,17 @@
           </div>
 
           <div class="image-details">
-            <p class="file-name" [title]="image.file.name">{{ image.file.name }}</p>
+            <p class="file-name" [title]="image.fileName || image.file?.name">
+              {{ image.fileName || image.file?.name }}
+            </p>
 
-            <small> {{ (image.file.size / 1024 / 1024).toFixed(2) }} MB </small>
+            <!-- <small> {{ (image.file.size / 1024 / 1024).toFixed(2) }} MB </small> -->
+
+            @if (image.file?.size) {
+              <small> {{ (image.file!.size / 1024 / 1024).toFixed(2) }} MB </small>
+            } @else if (image.isExisting) {
+              <small> Stored in ImageKit </small>
+            }
 
             @if (image.status === 'uploading') {
               <div class="progress-container">
@@ -76,7 +87,10 @@
               </div>
             }
             @if (image.status === 'uploaded') {
-              <span class="status-success"> ✓ Uploaded successfully </span>
+              <!-- <span class="status-success"> ✓ Uploaded successfully </span> -->
+              <span class="status-success">
+                {{ image.isExisting ? '✓ Saved in gallery' : '✓ Uploaded successfully' }}
+              </span>
             }
             @if (image.status === 'failed') {
               <span class="status-error"> {{ image.error }} </span>
@@ -86,14 +100,21 @@
             }
 
             <div class="image-actions">
-              <button
+              <!-- <button
                 type="button"
                 (click)="setPrimary(image.id)"
                 [disabled]="image.status === 'uploaded'"
               >
                 Make Primary
-              </button>
+              </button> -->
 
+              <button
+                type="button"
+                (click)="setPrimary(image.id)"
+                [disabled]="image.isPrimary || image.status === 'uploading'"
+              >
+                {{ image.isPrimary ? 'Primary' : 'Make Primary' }}
+              </button>
               <button
                 type="button"
                 class="remove-button"
@@ -111,10 +132,18 @@
     <div class="upload-footer">
       <span> {{ uploadedImages().length }} of {{ totalImages() }} uploaded </span>
 
-      <button
+      <!-- <button
         type="button"
         class="upload-button"
         [disabled]="uploading() || uploadedImages().length === totalImages()"
+        (click)="uploadAll()"
+      >
+        {{ uploading() ? 'Uploading...' : 'Upload Images' }}
+      </button> -->
+      <button
+        type="button"
+        class="upload-button"
+        [disabled]="uploading() || !hasPendingUploads()"
         (click)="uploadAll()"
       >
         {{ uploading() ? 'Uploading...' : 'Upload Images' }}
