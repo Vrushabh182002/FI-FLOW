@@ -122,9 +122,6 @@ export class ProductsList implements OnInit {
       }
     });
   }
-  finishList(finishList: any): LookupMap {
-    throw new Error('Method not implemented.');
-  }
 
   openProductForm(): void {
     this.authService.checkAuth().subscribe({
